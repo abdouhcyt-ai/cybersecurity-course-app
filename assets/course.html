@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>تعلّم الأمن السيبراني من الصفر إلى الاحتراف</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,47 +11,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#f7f7f6;
-    --bg2:#efefed;
-    --surface:#ffffff;
-    --surface2:#f1f1ef;
-    --ink:#23272a;
-    --ink2:#5d6468;
-    --line:#e1e2e0;
-    --accent:#4f7186;
-    --accent-ink:#ffffff;
-    --accent-soft:#e8eef1;
-    --amber:#7d6535;
-    --amber-soft:#f5f0e1;
-    --red:#a34a44;
-    --red-soft:#f7e9e7;
-    --code-bg:#26292b;
-    --code-ink:#e8e9e6;
-    --shadow:0 4px 14px rgba(35,39,42,.06);
-    --radius:10px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#1a1c1d;
-      --bg2:#212425;
-      --surface:#242728;
-      --surface2:#2c2f30;
-      --ink:#eceeed;
-      --ink2:#a9aeaf;
-      --line:#3a3d3e;
-      --accent:#a8c2d1;
-      --accent-ink:#1d2a33;
-      --accent-soft:#313c42;
-      --amber:#d3ba7d;
-      --amber-soft:#38331f;
-      --red:#e0a49e;
-      --red-soft:#3d2a28;
-      --code-bg:#141617;
-      --code-ink:#dfe3dd;
-      --shadow:0 4px 14px rgba(0,0,0,.3);
-    }
+    --bg:#05070A;
+    --bg2:#0B1220;
+    --surface:#0C1424;
+    --surface2:#131E33;
+    --ink:#E9F2F9;
+    --ink2:#A7BCD2;
+    --line:#1D2B45;
+    --accent:#22D3EE;
+    --accent-ink:#03222B;
+    --accent-soft:rgba(34,211,238,.13);
+    --teal:#2DD4BF;
+    --green:#34D399;
+    --green-soft:rgba(52,211,153,.13);
+    --amber:#FBBF24;
+    --amber-soft:rgba(251,191,36,.1);
+    --red:#F87171;
+    --red-soft:rgba(248,113,113,.12);
+    --code-bg:#04070D;
+    --code-ink:#C9E7F5;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --radius:14px;
   }
   *{box-sizing:border-box}
+  html,body{overflow-x:clip;max-width:100%}
   html{scroll-behavior:smooth}
   body{
     margin:0;background:var(--bg);color:var(--ink);
@@ -86,13 +69,15 @@
   .btn:active{transform:scale(.98)}
   .btn-primary{background:var(--accent);color:var(--accent-ink)}
   .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0;max-width:100%}
+  .stat>*{min-width:0}
+  .stat>span{min-width:0;overflow-wrap:break-word}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
   .stat b{display:block;font-size:1.55rem;font-weight:900;line-height:1.2}
   .stat span{color:var(--ink2);font-size:.92rem}
   @media (max-width:640px){
     .hero h1{font-size:1.8rem}
-    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
     body{font-size:16px}
   }
 
@@ -260,15 +245,215 @@
   .rules li{margin:12px 0}
   .rules ul{padding-inline-start:20px;margin:0}
 
-  footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;color:var(--ink2);font-size:.95rem}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;color:var(--ink2);font-size:.95rem;background:#04060A}
   .hidden{display:none!important}
+
+  /* ================= Professional dark upgrade ================= */
+  body{
+    background-image:
+      radial-gradient(900px 480px at 88% -5%, rgba(34,211,238,.07), transparent 60%),
+      radial-gradient(700px 420px at 0% 0%, rgba(45,212,191,.05), transparent 55%);
+    background-attachment:fixed;
+  }
+  ::selection{background:rgba(34,211,238,.35);color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Scroll progress */
+  #scrollProg{
+    position:fixed;top:0;inset-inline-start:0;height:3px;width:0;z-index:60;
+    background:linear-gradient(90deg,var(--teal),var(--accent));
+    box-shadow:0 0 12px rgba(34,211,238,.7);
+  }
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(180deg,#0B1220 0%,#05070A 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(560px 300px at 76% 26%,rgba(34,211,238,.14),transparent 65%);
+  }
+  .hero-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;padding:48px 0 36px;min-width:0;max-width:100%}
+  .hero-in>*{min-width:0;max-width:100%}
+  .hero-text{min-width:0;max-width:100%}
+  .hero-text>*{min-width:0;max-width:100%}
+  .hero h1,.hero p.lead{overflow-wrap:break-word;word-wrap:break-word}
+  .hero-badge{max-width:100%;white-space:normal;text-align:center}
+  .hero-cta>*{min-width:0;max-width:100%}
+  .hero-stats>*{min-width:0;max-width:100%}
+  .hero-art{flex:none;min-width:0}
+  .hero-badge{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:var(--accent)}
+  .hero h1{font-size:2.6rem;margin:18px 0 12px}
+  .hero-art{width:168px;height:168px;color:var(--accent);filter:drop-shadow(0 0 26px rgba(34,211,238,.45))}
+  .hero-art svg{width:100%;height:100%}
+  .hero-stats{grid-column:1/-1}
+  .stat{
+    display:flex;gap:12px;align-items:center;
+    background:linear-gradient(180deg,var(--surface),#0A111F);
+    border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+  }
+  .stat-ic{
+    flex:none;width:42px;height:42px;border-radius:11px;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .stat-ic svg{width:22px;height:22px}
+  .stat b{font-size:1.6rem}
+  .btn-primary{
+    background:linear-gradient(135deg,#38E1F5,var(--accent) 55%,#0EA5C6);
+    color:#03222B;box-shadow:0 8px 24px rgba(34,211,238,.25);
+  }
+  .btn-ghost{background:rgba(255,255,255,.03)}
+  @media (max-width:640px){
+    .hero-in{grid-template-columns:minmax(0,1fr);padding:32px 0 28px;gap:18px;justify-items:center}
+    .hero-in>*{min-width:0;max-width:100%;width:100%}
+    .hero-text{min-width:0;max-width:100%;width:100%}
+    .hero-art{width:72px;height:72px;order:-1;margin:0 auto;justify-self:center}
+    .hero h1{font-size:1.9rem;max-width:100%}
+    .hero p.lead{max-width:100%}
+    .hero-cta{justify-content:flex-start}
+    .hero-stats{grid-column:auto;width:100%;min-width:0}
+    .stat{min-width:0}
+    .stat b,.stat span{overflow-wrap:break-word}
+  }
+
+  /* Nav */
+  nav.tabs{background:rgba(5,8,13,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tabs a{border:1px solid transparent}
+  .tabs a:hover,.tabs a:focus-visible{background:var(--accent-soft);color:var(--accent)}
+
+  /* Sections */
+  section{padding:46px 0 10px}
+  .sec-head h2{position:relative;padding-inline-start:16px;font-size:1.75rem}
+  .sec-head h2::before{
+    content:"";position:absolute;inset-inline-start:0;top:.16em;bottom:.16em;width:4px;border-radius:4px;
+    background:linear-gradient(180deg,var(--accent),var(--teal));
+    box-shadow:0 0 10px rgba(34,211,238,.55);
+  }
+
+  /* Progress card */
+  .progress-card{
+    background:linear-gradient(180deg,var(--surface),#0A111F);
+    margin-top:26px;
+    box-shadow:0 0 0 1px rgba(34,211,238,.05),var(--shadow);
+  }
+  .bar{background:#0A1424;border:1px solid var(--line)}
+  .bar i{background:linear-gradient(90deg,var(--teal),var(--accent));box-shadow:0 0 10px rgba(34,211,238,.5)}
+
+  /* Chapter cards (roadmap) */
+  .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .ch-card{
+    position:relative;overflow:hidden;cursor:pointer;
+    background:linear-gradient(180deg,var(--surface),#0A111F);
+    border:1px solid var(--line);border-radius:16px;padding:22px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .ch-card:hover,.ch-card:focus-visible{border-color:rgba(34,211,238,.55);transform:translateY(-2px)}
+  .ch-num{
+    position:absolute;top:4px;inset-inline-end:14px;line-height:1;
+    font-family:"IBM Plex Mono",monospace;font-size:3.4rem;font-weight:600;
+    color:rgba(34,211,238,.09);pointer-events:none;
+  }
+  .ch-ic{
+    width:48px;height:48px;border-radius:13px;margin-bottom:12px;
+    background:var(--accent-soft);color:var(--accent);
+    border:1px solid rgba(34,211,238,.25);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ch-ic svg{width:25px;height:25px}
+  .ch-card h3{margin:0 0 6px;font-size:1.16rem;padding-inline-end:46px}
+  .ch-card p{margin:0;color:var(--ink2);font-size:.97rem}
+  .ch-prog{margin-top:14px;display:flex;align-items:center;gap:10px}
+  .ch-bar{flex:1;height:7px;background:#0A1424;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .ch-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--accent));transition:width .4s ease}
+  .ch-prog span{font-size:.85rem;color:var(--ink2);white-space:nowrap;font-weight:700}
+
+  /* Lesson group headers */
+  .lesson-group-head{display:flex;align-items:center;gap:12px;margin:28px 0 14px;flex-wrap:wrap}
+  .lesson-group-head:first-child{margin-top:0}
+  .lesson-group-head .lg-num{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.9rem;
+    color:var(--accent);background:var(--accent-soft);
+    border:1px solid rgba(34,211,238,.3);border-radius:9px;padding:2px 10px;
+  }
+  .lesson-group-head h3{margin:0;font-size:1.25rem}
+  .lesson-group-head .lg-line{flex:1;height:1px;background:var(--line);min-width:30px}
+
+  /* Lessons */
+  .lesson{background:linear-gradient(180deg,var(--surface),#0B1322);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  .lesson.open{border-color:rgba(34,211,238,.45)}
+  .lesson-num{
+    background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(45,212,191,.12));
+    border:1px solid rgba(34,211,238,.3);color:var(--accent);
+  }
+  .lesson.done{border-color:rgba(34,211,238,.5)}
+  .lesson.done .lesson-num{
+    background:linear-gradient(135deg,#38E1F5,#0EA5C6);color:#03222B;border-color:transparent;
+  }
+  pre.cmd{border:1px solid #1D2B45}
+  .lab-box{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.28);border-radius:12px}
+  .lab-box b{color:var(--teal)}
+  .lesson.done .done-btn{
+    background:linear-gradient(135deg,#38E1F5,#0EA5C6);color:#03222B;border-color:transparent;
+  }
+
+  /* Quizzes */
+  .quiz-q{background:linear-gradient(180deg,var(--surface),#0B1322)}
+  .opts button{transition:border-color .15s ease, background .15s ease}
+  .opts button:hover{border-color:rgba(34,211,238,.5)}
+  .opts button.right{border-color:var(--green);background:var(--green-soft);font-weight:700}
+  .opts button.wrong{border-color:var(--red);background:var(--red-soft)}
+  .explain{border-inline-start:3px solid var(--accent)}
+  .quiz-foot{
+    background:linear-gradient(180deg,var(--surface),#0A111F);
+    border:1px solid var(--line);border-radius:14px;padding:14px 18px;
+  }
+  .ch-quiz-head{background:linear-gradient(180deg,var(--surface),#0A111F)}
+
+  /* Cards, tools, glossary */
+  .card{background:linear-gradient(180deg,var(--surface),#0B1322);transition:border-color .2s ease}
+  .card:hover{border-color:rgba(34,211,238,.4)}
+  .tool-ic{border:1px solid rgba(34,211,238,.25)}
+  .search-box input{border-radius:14px;padding:14px 18px;font-size:1.05rem}
+  .search-box input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+
+  /* Plan timeline */
+  .plan{position:relative;padding-inline-start:28px}
+  .plan::before{
+    content:"";position:absolute;inset-inline-start:10px;top:12px;bottom:12px;width:2px;
+    background:linear-gradient(180deg,var(--accent),rgba(34,211,238,.06));
+  }
+  .plan-row{position:relative;background:linear-gradient(180deg,var(--surface),#0B1322)}
+  .plan-row::before{
+    content:"";position:absolute;inset-inline-start:-25px;top:22px;
+    width:12px;height:12px;border-radius:50%;
+    background:#05070A;border:3px solid var(--accent);
+    box-shadow:0 0 8px rgba(34,211,238,.5);
+  }
+
+  /* Rules warning box */
+  .rules{
+    background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(251,191,36,.03));
+    border:1px solid rgba(251,191,36,.4);border-radius:16px;
+    box-shadow:0 0 24px rgba(251,191,36,.06);
+  }
+  .rules li::marker{color:var(--amber)}
+  .rules li b{color:var(--amber)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important}
+    html{scroll-behavior:auto}
+  }
 </style>
 </head>
 <body>
+<div id="scrollProg" aria-hidden="true"></div>
 
 <!-- ================= HERO ================= -->
 <header class="hero">
   <div class="wrap hero-in">
+    <div class="hero-text">
     <span class="hero-badge">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
       برنامج تدريبي كامل · بالعربية · خطوة بخطوة
@@ -279,11 +464,15 @@
       <a class="btn btn-primary" href="#lessons">ابدأ الدرس الأول</a>
       <a class="btn btn-ghost" href="#roadmap">شاهد خارطة الطريق</a>
     </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
     <div class="hero-stats">
-      <div class="stat"><b>7</b><span>فصول مترابطة</span></div>
-      <div class="stat"><b>21</b><span>درساً مع تمرين عملي</span></div>
-      <div class="stat"><b>52</b><span>سؤالاً: اختبار لكل فصل + اختبار عام</span></div>
-      <div class="stat"><b>12</b><span>أسبوعاً خطة دراسة</span></div>
+      <div class="stat"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span><span><b>7</b><span>فصول مترابطة</span></span></div>
+      <div class="stat"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span><span><b>21</b><span>درساً مع تمرين عملي</span></span></div>
+      <div class="stat"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></span><span><b>52</b><span>سؤالاً: اختبار لكل فصل + اختبار عام</span></span></div>
+      <div class="stat"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span><b>12</b><span>أسبوعاً خطة دراسة</span></span></div>
     </div>
   </div>
 </header>
@@ -329,7 +518,7 @@
       <h2>فهرس الكتاب — خارطة الفصول</h2>
       <p>لا تقفز بين الفصول عشوائياً. كل فصل يبني على الذي قبله، وإنهاء الفصل كاملاً يعني أنك جاهز للفصل التالي. هذا الفهرس هو نفس ترتيب الدروس في القسم التالي.</p>
     </div>
-    <div class="road" id="roadList"></div>
+    <div class="ch-grid" id="roadList"></div>
   </section>
 
   <!-- ================= LESSONS ================= -->
@@ -694,18 +883,53 @@ var ICONS = {
  tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>'
 };
 var TOOL_ICONS = [ICONS.net, ICONS.shield, ICONS.term, ICONS.tool];
+var CH_ICONS = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  ICONS.net,
+  ICONS.term,
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="4.5"/><path d="M11.2 12.8 20 4M16 8l3 3M13.5 10.5l2.5 2.5"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg>'
+];
+
+function applyChapterFilter(id){
+  currentFilter = id;
+  document.querySelectorAll("#levelFilters button").forEach(function(x){
+    x.classList.toggle("active", parseInt(x.getAttribute("data-f"),10) === id);
+  });
+  renderLessons();
+  document.getElementById("lessons").scrollIntoView({behavior:"smooth"});
+}
 
 (function renderRoad(){
   var html = "";
   LEVELS.forEach(function(lv){
     var count = LESSONS.filter(function(l){return l.lvl===lv.id;}).length;
-    html += '<div class="road-step"><div class="road-card">'
+    var num = ("0" + (lv.id+1)).slice(-2);
+    html += '<article class="ch-card" data-chcard="' + lv.id + '" tabindex="0" role="button" aria-label="عرض دروس: ' + lv.name + '">'
+      + '<span class="ch-num" aria-hidden="true">' + num + '</span>'
+      + '<span class="ch-ic">' + CH_ICONS[lv.id] + '</span>'
       + '<h3>' + lv.name + '</h3><p>' + lv.goal + '</p>'
       + '<div class="road-meta"><span class="chip level">' + count + ' دروس</span>'
       + '<span class="chip">' + lv.weeks + '</span><span class="chip">' + lv.hours + '</span></div>'
-      + '</div></div>';
+      + '<div class="ch-prog"><div class="ch-bar"><i id="chbar-' + lv.id + '"></i></div>'
+      + '<span id="chdone-' + lv.id + '">0 من ' + count + ' دروس</span></div>'
+      + '</article>';
   });
-  document.getElementById("roadList").innerHTML = html;
+  var box = document.getElementById("roadList");
+  box.innerHTML = html;
+  box.addEventListener("click", function(e){
+    var c = e.target.closest("[data-chcard]"); if(!c) return;
+    applyChapterFilter(parseInt(c.getAttribute("data-chcard"),10));
+  });
+  box.addEventListener("keydown", function(e){
+    var c = e.target.closest("[data-chcard]"); if(!c) return;
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      applyChapterFilter(parseInt(c.getAttribute("data-chcard"),10));
+    }
+  });
 })();
 
 /* ==================== RENDER: LESSONS ==================== */
@@ -730,10 +954,17 @@ var currentFilter = -1;
 function esc(s){ return s; }
 
 function renderLessons(){
-  var html = "", n = 0;
+  var html = "", n = 0, lastLvl = -1;
   LESSONS.forEach(function(l, idx){
     if(currentFilter !== -1 && l.lvl !== currentFilter) return;
     n++;
+    if(l.lvl !== lastLvl){
+      lastLvl = l.lvl;
+      var cnt = LESSONS.filter(function(x){return x.lvl===l.lvl;}).length;
+      html += '<div class="lesson-group-head"><span class="lg-num">' + ("0" + (l.lvl+1)).slice(-2) + '</span>'
+        + '<h3>' + LEVELS[l.lvl].name + '</h3>'
+        + '<span class="chip">' + cnt + ' دروس</span><span class="lg-line"></span></div>';
+    }
     var done = !!doneSet[idx];
     html += '<article class="lesson' + (done?' done':'') + '" data-idx="' + idx + '">'
       + '<button type="button" class="lesson-head" aria-expanded="false">'
@@ -787,6 +1018,14 @@ function updateProgress(){
   else if(done < total) txt = "أنهيت " + done + " من " + total + " درساً. واصل بالترتيب — الدرس التالي يبني على ما تعلمته.";
   else txt = "أنهيت كل الدروس الـ" + total + "! نفّذ مشروع التخرّج في الدرس الأخير، ثم أعد الاختبار بالأسفل حتى تتقنه.";
   document.getElementById("progressText").textContent = txt;
+  LEVELS.forEach(function(lv){
+    var t = 0, d = 0;
+    LESSONS.forEach(function(l, i){ if(l.lvl === lv.id){ t++; if(doneSet[i]) d++; } });
+    var bar = document.getElementById("chbar-" + lv.id);
+    var lbl = document.getElementById("chdone-" + lv.id);
+    if(bar) bar.style.width = (t ? Math.round(d/t*100) : 0) + "%";
+    if(lbl) lbl.textContent = d + " من " + t + " دروس" + (t && d === t ? " · اكتمل ✓" : "");
+  });
 }
 
 /* ==================== RENDER: QUIZ ==================== */
@@ -940,6 +1179,14 @@ document.getElementById("careerGrid").innerHTML = CAREERS.map(function(c){
   return '<div class="card"><h3>' + c.n + '</h3><p>' + c.d + '</p><div class="tags">'
     + c.tags.map(function(t){return '<span class="chip">' + t + '</span>';}).join("") + '</div></div>';
 }).join("");
+
+/* ==================== SCROLL PROGRESS BAR ==================== */
+window.addEventListener("scroll", function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+  document.getElementById("scrollProg").style.width = p + "%";
+}, {passive:true});
 </script>
 </body>
 </html>
