@@ -216,8 +216,8 @@ void main() {
     expect(find.text('الدعم'), findsOneWidget);
     expect(find.text('تسجيل الخروج'), findsOneWidget);
     // نص الإصدار في أسفل القائمة، نمرّر إليه أولاً.
-    await tester.scrollUntilVisible(find.text('الإصدار 1.0.0'), 200);
-    expect(find.text('الإصدار 1.0.0'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('الإصدار 1.0.2'), 200);
+    expect(find.text('الإصدار 1.0.2'), findsOneWidget);
     expect(find.byIcon(Icons.logout), findsOneWidget);
   });
 

@@ -4,27 +4,16 @@
 //   مع الموافقة على الشروط والأحكام.
 // - كل البيانات محفوظة محلياً على الجهاز فقط (shared_preferences)،
 //   بدون خادم وبدون إنترنت.
-import 'dart:async';
-
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'social_auth.dart';
 
-/// معرّف وحدة إعلان البانر في AdMob (حساب عبدو الحقيقي).
-const String _adMobBannerAdUnitId =
-    'ca-app-pub-5448567149636800/3243506668';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // لا توجد أي تهيئة لـ AdMob هنا: أي استدعاء لـ AdMob قبل ظهور
-  // التطبيق كان يقتله فور فتحه، لذلك تُهيَّأ الإعلانات بشكل كسول
-  // بعد تسجيل الدخول فقط (في CourseScreen)، وأي فشل فيها يعني
-  // ببساطة "لا إعلانات" دون أن يخرج التطبيق أبداً.
   final prefs = await SharedPreferences.getInstance();
   final loggedIn = prefs.getBool('logged_in') ?? false;
   runApp(CourseApp(loggedIn: loggedIn));
@@ -688,9 +677,6 @@ class CourseScreen extends StatefulWidget {
 
 class _CourseScreenState extends State<CourseScreen> {
   late final WebViewController _controller;
-  BannerAd? _bannerAd;
-  bool _bannerLoaded = false;
-  bool _adsInitTried = false;
 
   @override
   void initState() {
@@ -698,68 +684,6 @@ class _CourseScreenState extends State<CourseScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadFlutterAsset('assets/course.html');
-    // تهيئة الإعلانات بشكل كسول بعد الإطار الأول فقط (بعد تسجيل
-    // الدخول وظهور شاشة الدورة) — لا شيء من AdMob يعمل عند الإقلاع.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _initAdsAndLoadBanner());
-  }
-
-  /// تهيئة AdMob وتحميل إعلان البانر أسفل شاشة الدورة، دفاعي بالكامل:
-  /// التهيئة تتم هنا فقط (بعد تسجيل الدخول)، وأي خطأ في التهيئة أو
-  /// الإنشاء أو التحميل يُتجاهل بهدوء وتبقى المساحة فارغة والتطبيق
-  /// يعمل طبيعياً بدون إعلانات ولا يخرج أبداً.
-  Future<void> _initAdsAndLoadBanner() async {
-    if (_adsInitTried || !mounted) return;
-    _adsInitTried = true;
-    try {
-      await MobileAds.instance.initialize();
-    } catch (_) {
-      // فشل التهيئة: التطبيق يكمل بدون إعلانات.
-      return;
-    }
-    if (!mounted) return;
-    try {
-      final ad = BannerAd(
-        adUnitId: _adMobBannerAdUnitId,
-        size: AdSize.banner,
-        request: const AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (ad) {
-            if (!mounted) return;
-            setState(() {
-              _bannerAd = ad as BannerAd;
-              _bannerLoaded = true;
-            });
-          },
-          onAdFailedToLoad: (ad, error) {
-            try {
-              ad.dispose();
-            } catch (_) {}
-            if (identical(ad, _bannerAd)) {
-              _bannerAd = null;
-              _bannerLoaded = false;
-            }
-          },
-        ),
-      );
-      _bannerAd = ad;
-      // تجاهل أخطاء التحميل غير المتزامنة (مثلاً في اختبارات الواجهة
-      // حيث لا توجد قناة منصة حقيقية).
-      unawaited(ad.load().catchError((_) {}));
-    } catch (_) {
-      // أي فشل في إنشاء الإعلان: التطبيق يكمل بدون إعلانات.
-    }
-  }
-
-  @override
-  void dispose() {
-    try {
-      _bannerAd?.dispose();
-    } catch (_) {
-      // تجاهل أخطاء التخلص (مثلاً إعلان مُتخلَّص منه مسبقاً).
-    } finally {
-      _bannerAd = null;
-    }
-    super.dispose();
   }
 
   Future<void> _logout() async {
@@ -807,26 +731,13 @@ class _CourseScreenState extends State<CourseScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(child: WebViewWidget(controller: _controller)),
-          // إعلان بانر AdMob أسفل شاشة الدورة، بمساحة محجوزة ثابتة
-          // (ارتفاع البانر) حتى لو لم يتحمّل الإعلان.
-          SizedBox(
-            width: double.infinity,
-            height: AdSize.banner.height.toDouble(),
-            child: _bannerLoaded && _bannerAd != null
-                ? AdWidget(ad: _bannerAd!)
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ),
+      body: WebViewWidget(controller: _controller),
     );
   }
 }
 
-/// رقم إصدار التطبيق كما في pubspec.yaml (version: 1.0.0+1).
-const String _appVersion = '1.0.0';
+/// رقم إصدار التطبيق كما في pubspec.yaml (version: 1.0.2+3).
+const String _appVersion = '1.0.2';
 
 /// البريد الإلكتروني للدعم (بريد الدعم المسجّل في مشروع Firebase).
 const String _supportEmail = 'abdouhchc@gmail.com';
