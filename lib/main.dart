@@ -19,20 +19,12 @@ import 'social_auth.dart';
 const String _adMobBannerAdUnitId =
     'ca-app-pub-5448567149636800/3243506668';
 
-/// هل نجحت تهيئة AdMob؟ تبقى false عند أي فشل، فيعمل التطبيق
-/// طبيعياً بدون إعلانات ولا يخرج أبداً.
-bool _adsInitialized = false;
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // تهيئة AdMob محمية بالكامل: أي فشل (مثلاً غياب خدمات Google
-  // أو مشكلة في الإعداد) يعني ببساطة "لا إعلانات"، ولا يمنع تشغيل التطبيق.
-  try {
-    await MobileAds.instance.initialize();
-    _adsInitialized = true;
-  } catch (_) {
-    _adsInitialized = false;
-  }
+  // لا توجد أي تهيئة لـ AdMob هنا: أي استدعاء لـ AdMob قبل ظهور
+  // التطبيق كان يقتله فور فتحه، لذلك تُهيَّأ الإعلانات بشكل كسول
+  // بعد تسجيل الدخول فقط (في CourseScreen)، وأي فشل فيها يعني
+  // ببساطة "لا إعلانات" دون أن يخرج التطبيق أبداً.
   final prefs = await SharedPreferences.getInstance();
   final loggedIn = prefs.getBool('logged_in') ?? false;
   runApp(CourseApp(loggedIn: loggedIn));
@@ -698,6 +690,7 @@ class _CourseScreenState extends State<CourseScreen> {
   late final WebViewController _controller;
   BannerAd? _bannerAd;
   bool _bannerLoaded = false;
+  bool _adsInitTried = false;
 
   @override
   void initState() {
@@ -705,15 +698,25 @@ class _CourseScreenState extends State<CourseScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadFlutterAsset('assets/course.html');
-    // تحميل البانر بعد الإطار الأول، وفقط إذا نجحت تهيئة AdMob.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadBannerAd());
+    // تهيئة الإعلانات بشكل كسول بعد الإطار الأول فقط (بعد تسجيل
+    // الدخول وظهور شاشة الدورة) — لا شيء من AdMob يعمل عند الإقلاع.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initAdsAndLoadBanner());
   }
 
-  /// تحميل إعلان البانر أسفل شاشة الدورة، دفاعي بالكامل:
-  /// لا يُنشأ الإعلان إطلاقاً إذا فشلت تهيئة AdMob، وأي خطأ في
-  /// الإنشاء أو التحميل يُتجاهل بهدوء وتبقى المساحة فارغة.
-  void _loadBannerAd() {
-    if (!_adsInitialized || !mounted) return;
+  /// تهيئة AdMob وتحميل إعلان البانر أسفل شاشة الدورة، دفاعي بالكامل:
+  /// التهيئة تتم هنا فقط (بعد تسجيل الدخول)، وأي خطأ في التهيئة أو
+  /// الإنشاء أو التحميل يُتجاهل بهدوء وتبقى المساحة فارغة والتطبيق
+  /// يعمل طبيعياً بدون إعلانات ولا يخرج أبداً.
+  Future<void> _initAdsAndLoadBanner() async {
+    if (_adsInitTried || !mounted) return;
+    _adsInitTried = true;
+    try {
+      await MobileAds.instance.initialize();
+    } catch (_) {
+      // فشل التهيئة: التطبيق يكمل بدون إعلانات.
+      return;
+    }
+    if (!mounted) return;
     try {
       final ad = BannerAd(
         adUnitId: _adMobBannerAdUnitId,
