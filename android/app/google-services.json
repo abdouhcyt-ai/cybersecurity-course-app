@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "221018989686",
+    "project_id": "cyber-security-a33e1",
+    "storage_bucket": "cyber-security-a33e1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:221018989686:android:482785021e3e892dce2b57",
+        "android_client_info": {
+          "package_name": "com.abdou.cybersecuritycourse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCY1zuZWZ77iVIRUxEkQYEkUCvUEhZkf78"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
