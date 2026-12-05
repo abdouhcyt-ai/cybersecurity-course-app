@@ -4,16 +4,26 @@
 //   مع الموافقة على الشروط والأحكام.
 // - كل البيانات محفوظة محلياً على الجهاز فقط (shared_preferences)،
 //   بدون خادم وبدون إنترنت.
+import 'dart:async';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'social_auth.dart';
 
+/// معرّفات AdMob الاختبارية الرسمية من Google.
+/// عبدو سينشئ حساب AdMob الخاص به لاحقاً ويعطينا معرّفاته الحقيقية.
+/// الوحدة الاختبارية تعرض إعلانات تجريبية فقط ولا تحقق أي ربح.
+const String _adMobBannerAdUnitId =
+    'ca-app-pub-3940256099942544/6300978111';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
   final prefs = await SharedPreferences.getInstance();
   final loggedIn = prefs.getBool('logged_in') ?? false;
   runApp(CourseApp(loggedIn: loggedIn));
@@ -677,6 +687,8 @@ class CourseScreen extends StatefulWidget {
 
 class _CourseScreenState extends State<CourseScreen> {
   late final WebViewController _controller;
+  BannerAd? _bannerAd;
+  bool _bannerLoaded = false;
 
   @override
   void initState() {
@@ -684,6 +696,40 @@ class _CourseScreenState extends State<CourseScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadFlutterAsset('assets/course.html');
+    _loadBannerAd();
+  }
+
+  /// تحميل إعلان البانر أسفل شاشة الدورة.
+  /// الفشل (مثل غياب الشبكة أو بيئة الاختبار) لا يعطّل التطبيق:
+  /// تبقى المساحة محجوزة فارغة.
+  void _loadBannerAd() {
+    final ad = BannerAd(
+      adUnitId: _adMobBannerAdUnitId,
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!mounted) return;
+          setState(() {
+            _bannerAd = ad as BannerAd;
+            _bannerLoaded = true;
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+        },
+      ),
+    );
+    _bannerAd = ad;
+    // تجاهل أخطاء التحميل غير المتزامنة (مثلاً في اختبارات الواجهة
+    // حيث لا توجد قناة منصة حقيقية).
+    unawaited(ad.load().catchError((_) {}));
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
   }
 
   Future<void> _logout() async {
@@ -731,7 +777,20 @@ class _CourseScreenState extends State<CourseScreen> {
           ),
         ],
       ),
-      body: WebViewWidget(controller: _controller),
+      body: Column(
+        children: [
+          Expanded(child: WebViewWidget(controller: _controller)),
+          // إعلان بانر AdMob أسفل شاشة الدورة، بمساحة محجوزة ثابتة
+          // (ارتفاع البانر) حتى لو لم يتحمّل الإعلان.
+          SizedBox(
+            width: double.infinity,
+            height: AdSize.banner.height.toDouble(),
+            child: _bannerLoaded && _bannerAd != null
+                ? AdWidget(ad: _bannerAd!)
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
   }
 }
