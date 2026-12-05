@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'package:cybersecuritycourse/main.dart';
+import 'package:cybersecuritycourse/social_auth.dart';
 
 class FakeWebViewPlatform extends WebViewPlatform
     with MockPlatformInterfaceMixin {
@@ -190,4 +191,97 @@ void main() {
 
     expect(find.byIcon(Icons.logout), findsOneWidget);
   });
+
+  testWidgets('Login screen shows Google and GitHub buttons', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const CourseApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('المتابعة بحساب Google'), findsOneWidget);
+    expect(find.text('المتابعة بحساب GitHub'), findsOneWidget);
+    expect(find.text('أو تابع باستخدام'), findsOneWidget);
+  });
+
+  testWidgets('GitHub button without Client ID shows setup message', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const CourseApp());
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('المتابعة بحساب GitHub'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المتابعة بحساب GitHub'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('غير مفعّل بعد'), findsOneWidget);
+  });
+  group('GitHub device flow parsing (no network)', () {
+    test('parseGitHubDeviceCode reads user_code and intervals', () {
+      final code = parseGitHubDeviceCode(
+        '{"device_code":"dc123","user_code":"WDJB-MJHT",'
+        '"verification_uri":"https://github.com/login/device",'
+        '"expires_in":900,"interval":5}',
+      );
+      expect(code.deviceCode, 'dc123');
+      expect(code.userCode, 'WDJB-MJHT');
+      expect(code.verificationUri, 'https://github.com/login/device');
+      expect(code.expiresInSeconds, 900);
+      expect(code.intervalSeconds, 5);
+    });
+
+    test('parseGitHubDeviceCode throws on error response', () {
+      expect(
+        () => parseGitHubDeviceCode(
+          '{"error":"incorrect_client_credentials",'
+          '"error_description":"The client_id is wrong"}',
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('parseGitHubAccessToken returns token on success', () {
+      expect(
+        parseGitHubAccessToken(
+          '{"access_token":"gho_abc123","token_type":"bearer",'
+          '"scope":"read:user"}',
+        ),
+        'gho_abc123',
+      );
+    });
+
+    test('parseGitHubAccessToken returns null while pending', () {
+      expect(
+        parseGitHubAccessToken('{"error":"authorization_pending"}'),
+        isNull,
+      );
+    });
+
+    test('parseGitHubAccessToken throws on expired token', () {
+      expect(
+        () => parseGitHubAccessToken('{"error":"expired_token"}'),
+        throwsFormatException,
+      );
+    });
+
+    test('parseGitHubUser reads name and email', () {
+      final user = parseGitHubUser(
+        '{"login":"abdouhcyt-ai","name":"Abdou Hc",'
+        '"email":"abdou@example.com"}',
+      );
+      expect(user.name, 'Abdou Hc');
+      expect(user.email, 'abdou@example.com');
+    });
+
+    test('parseGitHubUser falls back to login when name is empty', () {
+      final user = parseGitHubUser(
+        '{"login":"abdouhcyt-ai","name":null,"email":null}',
+      );
+      expect(user.name, 'abdouhcyt-ai');
+      expect(user.email, isNull);
+    });
+  });
 }
+

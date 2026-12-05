@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'social_auth.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
@@ -68,6 +70,84 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   String? _error;
+  String? _socialBusy; // 'google' أو 'github' أثناء انتظار الدخول الاجتماعي.
+
+  Future<void> _openCourseAfterSocial(
+    String name,
+    String email,
+    String provider,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_name', name);
+    await prefs.setString('user_email', email);
+    await prefs.setString('login_provider', provider);
+    await prefs.setBool('logged_in', true);
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CourseScreen()),
+    );
+  }
+
+  Future<void> _signInWithGoogle() async {
+    if (_socialBusy != null) return;
+    setState(() {
+      _socialBusy = 'google';
+      _error = null;
+    });
+    try {
+      final result = await signInWithGoogle();
+      if (result == null) {
+        // ألغى المستخدم نافذة Google.
+        if (mounted) setState(() => _socialBusy = null);
+        return;
+      }
+      await _openCourseAfterSocial(result.name, result.email, 'google');
+    } on StateError catch (e) {
+      if (mounted) {
+        setState(() {
+          _socialBusy = null;
+          _error = e.message == 'missing_google_config'
+              ? googleConfigMissingMessage
+              : 'تعذّر الدخول بحساب Google، حاول لاحقاً';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _socialBusy = null;
+          _error = 'تعذّر الدخول بحساب Google، حاول لاحقاً';
+        });
+      }
+    }
+  }
+
+  Future<void> _signInWithGitHub() async {
+    if (_socialBusy != null) return;
+    if (githubOAuthClientId.isEmpty) {
+      setState(() {
+        _error =
+            'الدخول بحساب GitHub غير مفعّل بعد: سجّل OAuth App في GitHub '
+            'وأضف الـ Client ID في التطبيق. راجع ملف GITHUB_SETUP_AR.md.';
+      });
+      return;
+    }
+    setState(() {
+      _socialBusy = 'github';
+      _error = null;
+    });
+    final flow = GitHubDeviceFlow();
+    final result = await showDialog<SocialSignInResult>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => GitHubDeviceDialog(flow: flow),
+    );
+    flow.close();
+    if (!mounted) return;
+    setState(() => _socialBusy = null);
+    if (result != null) {
+      await _openCourseAfterSocial(result.name, result.email, 'github');
+    }
+  }
 
   Future<void> _login() async {
     final email = _emailController.text.trim();
@@ -173,6 +253,51 @@ class _LoginScreenState extends State<LoginScreen> {
                 );
               },
               child: const Text('ليس لديك حساب؟ إنشاء حساب'),
+            ),
+            const SizedBox(height: 8),
+            const Row(
+              children: [
+                Expanded(child: Divider()),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'أو تابع باستخدام',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+                Expanded(child: Divider()),
+              ],
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed:
+                  _socialBusy == null ? _signInWithGoogle : null,
+              icon: _socialBusy == 'google'
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.account_circle),
+              label: const Text(
+                'المتابعة بحساب Google',
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _socialBusy == null ? _signInWithGitHub : null,
+              icon: _socialBusy == 'github'
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.code),
+              label: const Text(
+                'المتابعة بحساب GitHub',
+                style: TextStyle(fontSize: 16),
+              ),
             ),
             const SizedBox(height: 12),
             const Text(
@@ -413,3 +538,126 @@ class _CourseScreenState extends State<CourseScreen> {
     );
   }
 }
+
+/// نافذة الدخول بحساب GitHub عبر OAuth device flow:
+/// تعرض الرمز للمستخدم ليدخله في github.com/login/device،
+/// ثم تنتظر تصريحه في الخلفية وتجلب اسمه وبريده.
+class GitHubDeviceDialog extends StatefulWidget {
+  final GitHubDeviceFlow flow;
+
+  const GitHubDeviceDialog({super.key, required this.flow});
+
+  @override
+  State<GitHubDeviceDialog> createState() => _GitHubDeviceDialogState();
+}
+
+class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
+  GitHubDeviceCode? _code;
+  String? _error;
+  bool _waiting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startFlow();
+  }
+
+  Future<void> _startFlow() async {
+    try {
+      final code = await widget.flow.requestDeviceCode();
+      if (!mounted) return;
+      setState(() {
+        _code = code;
+        _waiting = true;
+      });
+      final token = await widget.flow.pollForAccessToken(code);
+      if (!mounted) return;
+      if (token == null) {
+        setState(() {
+          _waiting = false;
+          _error = 'انتهت صلاحية الرمز، أغلق النافذة وحاول من جديد';
+        });
+        return;
+      }
+      final user = await widget.flow.fetchUser(token);
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        SocialSignInResult(
+          name: user.name,
+          email: user.email ?? '',
+          provider: 'github',
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _waiting = false;
+        _error = 'تعذّر الاتصال بـ GitHub، تحقق من الإنترنت وحاول من جديد';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('الدخول بحساب GitHub'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_code == null && _error == null) ...[
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              const Text('جارٍ تجهيز رمز الدخول...'),
+            ] else if (_code != null) ...[
+              const Text(
+                'افتح في متصفحك:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              const SelectableText(
+                'github.com/login/device',
+                style: TextStyle(fontSize: 16, color: Colors.teal),
+              ),
+              const SizedBox(height: 16),
+              const Text('وأدخل هذا الرمز:'),
+              const SizedBox(height: 8),
+              SelectableText(
+                _code!.userCode,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_waiting) ...[
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                const Text(
+                  'بانتظار تصريحك في GitHub...',
+                  style: TextStyle(color: Colors.grey),
+                ),
+              ],
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
+      ],
+    );
+  }
+}
+
