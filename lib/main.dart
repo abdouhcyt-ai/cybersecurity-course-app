@@ -740,7 +740,7 @@ class _CourseScreenState extends State<CourseScreen> {
 const String _appVersion = '1.0.0';
 
 /// البريد الإلكتروني للدعم (بريد الدعم المسجّل في مشروع Firebase).
-const String _supportEmail = 'abdou.ella.123@gmail.com';
+const String _supportEmail = 'abdouhchc@gmail.com';
 
 /// صفحة القائمة الكاملة: تُفتح بزر القائمة (☰) من شاشة الدورة،
 /// وتجمع البروفايل والإعدادات والملاحظات والدعم والإصدار وتسجيل الخروج.
