@@ -12,7 +12,20 @@
           "package_name": "com.abdou.cybersecuritycourse"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "221018989686-fuj4rklau8o7iutembf9nl2j9s9ql7fk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.abdou.cybersecuritycourse",
+            "certificate_hash": "2d4f6330f9bd46a51354055d7faca4e01cd14501"
+          }
+        },
+        {
+          "client_id": "221018989686-cjv0g61aubeh8m5ptf0lvni59mtnhr44.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCY1zuZWZ77iVIRUxEkQYEkUCvUEhZkf78"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "221018989686-cjv0g61aubeh8m5ptf0lvni59mtnhr44.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
