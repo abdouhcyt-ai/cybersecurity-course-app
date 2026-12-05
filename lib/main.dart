@@ -19,7 +19,7 @@ import 'social_auth.dart';
 /// عبدو سينشئ حساب AdMob الخاص به لاحقاً ويعطينا معرّفاته الحقيقية.
 /// الوحدة الاختبارية تعرض إعلانات تجريبية فقط ولا تحقق أي ربح.
 const String _adMobBannerAdUnitId =
-    'ca-app-pub-3940256099942544/6300978111';
+    'ca-app-pub-5448567149636800/3243506668';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
