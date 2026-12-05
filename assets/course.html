@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>تعلّم الأمن السيبراني من الصفر إلى الاحتراف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f7f7f6;
+    --bg2:#efefed;
+    --surface:#ffffff;
+    --surface2:#f1f1ef;
+    --ink:#23272a;
+    --ink2:#5d6468;
+    --line:#e1e2e0;
+    --accent:#4f7186;
+    --accent-ink:#ffffff;
+    --accent-soft:#e8eef1;
+    --amber:#7d6535;
+    --amber-soft:#f5f0e1;
+    --red:#a34a44;
+    --red-soft:#f7e9e7;
+    --code-bg:#26292b;
+    --code-ink:#e8e9e6;
+    --shadow:0 4px 14px rgba(35,39,42,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1a1c1d;
+      --bg2:#212425;
+      --surface:#242728;
+      --surface2:#2c2f30;
+      --ink:#eceeed;
+      --ink2:#a9aeaf;
+      --line:#3a3d3e;
+      --accent:#a8c2d1;
+      --accent-ink:#1d2a33;
+      --accent-soft:#313c42;
+      --amber:#d3ba7d;
+      --amber-soft:#38331f;
+      --red:#e0a49e;
+      --red-soft:#3d2a28;
+      --code-bg:#141617;
+      --code-ink:#dfe3dd;
+      --shadow:0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    font-size:17px;line-height:1.75;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:var(--bg2);
+    border-bottom:1px solid var(--line);
+    position:relative;overflow:hidden;
+  }
+  .hero-in{position:relative;padding:40px 0 32px}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--accent-soft);color:var(--accent);
+    font-weight:800;font-size:.9rem;padding:6px 14px;border-radius:999px;
+  }
+  .hero h1{font-size:2.35rem;line-height:1.3;font-weight:900;margin:16px 0 10px;max-width:22ch}
+  .hero p.lead{font-size:1.13rem;color:var(--ink2);max-width:62ch;margin:0 0 22px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:1rem;
+    padding:10px 22px;border-radius:10px;text-decoration:none;min-height:48px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat b{display:block;font-size:1.55rem;font-weight:900;line-height:1.2}
+  .stat span{color:var(--ink2);font-size:.92rem}
+  @media (max-width:640px){
+    .hero h1{font-size:1.8rem}
+    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    body{font-size:16px}
+  }
+
+  /* ---------- Progress ---------- */
+  .progress-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 22px;margin:-6px 0 8px;
+    display:flex;gap:20px;align-items:center;flex-wrap:wrap;
+  }
+  .ring{flex:none;width:86px;height:86px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem}
+  .progress-card h2{margin:0 0 4px;font-size:1.2rem}
+  .progress-card p{margin:0;color:var(--ink2)}
+  .bar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:10px;min-width:min(420px,100%)}
+  .bar i{display:block;height:100%;background:var(--accent);width:0%;transition:width .4s ease;border-radius:99px}
+
+  /* ---------- Nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .tabs-in{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0}
+  .tabs a{
+    flex:none;text-decoration:none;color:var(--ink2);font-weight:700;
+    padding:8px 16px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;
+  }
+  .tabs a:hover,.tabs a:focus-visible{background:var(--surface2);color:var(--ink)}
+
+  section{padding:38px 0 8px}
+  .sec-head{margin-bottom:18px}
+  .sec-head h2{font-size:1.65rem;font-weight:900;margin:0 0 6px}
+  .sec-head p{color:var(--ink2);margin:0;max-width:68ch}
+
+  /* ---------- Roadmap ---------- */
+  .road{position:relative;padding-inline-start:26px}
+  .road::before{content:"";position:absolute;inset-inline-start:9px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .road-step{position:relative;padding:0 0 22px}
+  .road-step::before{
+    content:"";position:absolute;inset-inline-start:-26px;top:10px;
+    width:20px;height:20px;border-radius:50%;background:var(--surface);
+    border:3px solid var(--accent);
+  }
+  .road-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .road-card h3{margin:0 0 4px;font-size:1.2rem}
+  .road-card p{margin:0;color:var(--ink2)}
+  .road-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{
+    background:var(--surface2);border:1px solid var(--line);color:var(--ink2);
+    font-size:.85rem;font-weight:700;padding:3px 12px;border-radius:999px;
+  }
+  .chip.level{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+
+  /* ---------- Filters ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .filters button{
+    font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;
+    background:var(--surface);color:var(--ink2);border:1px solid var(--line);
+    border-radius:999px;padding:8px 18px;min-height:42px;
+  }
+  .filters button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  /* ---------- Lessons ---------- */
+  .lesson{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:14px;overflow:hidden;
+  }
+  .lesson.done{border-color:var(--accent)}
+  .lesson-head{
+    width:100%;display:flex;gap:14px;align-items:flex-start;text-align:right;
+    background:none;border:0;cursor:pointer;font-family:inherit;color:inherit;
+    padding:18px 20px;min-height:56px;
+  }
+  .lesson-num{
+    flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);
+    color:var(--accent);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  }
+  .lesson.done .lesson-num{background:var(--accent);color:var(--accent-ink)}
+  .lesson-head h3{margin:0;font-size:1.13rem;line-height:1.5}
+  .lesson-head .sub{color:var(--ink2);font-size:.92rem}
+  .lesson-head .chev{margin-inline-start:auto;flex:none;color:var(--ink2);font-size:1.2rem;line-height:1;padding-top:8px;transition:transform .2s}
+  .lesson.open .chev{transform:rotate(180deg)}
+  .lesson-body{display:none;padding:0 20px 20px;border-top:1px dashed var(--line)}
+  .lesson.open .lesson-body{display:block}
+  .lesson-body h4{margin:18px 0 6px;font-size:1.02rem;color:var(--accent)}
+  .lesson-body p{margin:0 0 10px}
+  .lesson-body ul{margin:0;padding-inline-start:20px}
+  .lesson-body li{margin-bottom:4px}
+  .lab-box{
+    background:var(--amber-soft);border-radius:10px;padding:14px 16px;margin-top:14px;
+  }
+  .lab-box b{color:var(--amber)}
+  .lab-box p{margin:4px 0 0}
+  pre.cmd{
+    direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-ink);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88rem;line-height:1.7;
+    border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0 0;white-space:pre;
+  }
+  .done-btn{
+    margin-top:16px;font-family:inherit;font-weight:800;cursor:pointer;font-size:.95rem;
+    border-radius:10px;padding:10px 20px;min-height:46px;
+    background:var(--surface2);color:var(--ink);border:1px solid var(--line);
+  }
+  .lesson.done .done-btn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  /* ---------- Quiz ---------- */
+  .quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+  .quiz-q h3{margin:0 0 12px;font-size:1.08rem}
+  .opts{display:grid;gap:8px}
+  .opts button{
+    font-family:inherit;font-size:1rem;text-align:right;cursor:pointer;
+    background:var(--surface2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:12px 16px;min-height:48px;
+  }
+  .opts button.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+  .opts button.right{border-color:var(--accent);background:var(--accent-soft)}
+  .opts button.wrong{border-color:var(--red);background:var(--red-soft)}
+  .explain{display:none;margin-top:12px;background:var(--surface2);border-radius:10px;padding:12px 16px;color:var(--ink2)}
+  .explain.show{display:block}
+  .quiz-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .score{font-weight:900;font-size:1.15rem}
+  .ch-quiz{margin-bottom:30px}
+  .ch-quiz-head{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px}
+  .ch-quiz-head .lesson-num{flex:none}
+  .ch-quiz-head h3{margin:0 0 2px;font-size:1.18rem}
+  .ch-quiz-head p{margin:0;color:var(--ink2);font-size:.95rem}
+  .ch-quiz-head .ch-badge{margin-inline-start:auto;flex:none;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.88rem;padding:4px 12px;border-radius:999px;white-space:nowrap}
+  @media (max-width:560px){.ch-quiz-head{flex-wrap:wrap}.ch-quiz-head .ch-badge{margin-inline-start:0}}
+
+  /* ---------- Tools / cards grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card h3{margin:0 0 6px;font-size:1.1rem;display:flex;align-items:center;gap:10px}
+  .card p{margin:0;color:var(--ink2);font-size:.97rem}
+  .card .tags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .tool-ic{
+    flex:none;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);
+    display:inline-flex;align-items:center;justify-content:center;color:var(--accent);
+  }
+  .tool-ic svg{width:21px;height:21px}
+
+  /* ---------- Glossary ---------- */
+  .search-box{margin-bottom:16px}
+  .search-box input{
+    width:100%;font-family:inherit;font-size:1rem;padding:12px 16px;min-height:50px;
+    border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  }
+  .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .gloss .card h3{font-size:1.02rem}
+  .gloss .en{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--accent);direction:ltr;text-align:right;font-weight:600}
+
+  /* ---------- Plan table ---------- */
+  .plan{display:grid;gap:10px}
+  .plan-row{
+    display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;
+  }
+  .plan-row .wk{font-weight:900;color:var(--accent)}
+  .plan-row p{margin:0;color:var(--ink2)}
+  .plan-row b{color:var(--ink)}
+  @media (max-width:560px){.plan-row{grid-template-columns:1fr}}
+
+  /* ---------- Rules ---------- */
+  .rules{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 22px}
+  .rules li{margin:12px 0}
+  .rules ul{padding-inline-start:20px;margin:0}
+
+  footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;color:var(--ink2);font-size:.95rem}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap hero-in">
+    <span class="hero-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      برنامج تدريبي كامل · بالعربية · خطوة بخطوة
+    </span>
+    <h1>الأمن السيبراني من الصفر إلى الاحتراف</h1>
+    <p class="lead">كتاب تعليمي تفاعلي متكامل من 7 فصول و21 درساً مترابطاً: كل فصل يبني على الذي قبله، وكل درس فيه شرح مبسّط ونقاط أساسية وتمرين عملي. تبدأ من أساسيات الحاسوب والشبكات، وتصعد إلى لينكس والتشفير والدفاع، ثم الاختراق الأخلاقي القانوني داخل مختبرك الخاص — حتى تنفّذ مشروع تخرّجك وتختار مسارك الوظيفي.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#lessons">ابدأ الدرس الأول</a>
+      <a class="btn btn-ghost" href="#roadmap">شاهد خارطة الطريق</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>7</b><span>فصول مترابطة</span></div>
+      <div class="stat"><b>21</b><span>درساً مع تمرين عملي</span></div>
+      <div class="stat"><b>52</b><span>سؤالاً: اختبار لكل فصل + اختبار عام</span></div>
+      <div class="stat"><b>12</b><span>أسبوعاً خطة دراسة</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ================= PROGRESS ================= -->
+  <div class="progress-card" aria-live="polite">
+    <div class="ring">
+      <svg width="86" height="86" viewBox="0 0 86 86">
+        <circle cx="43" cy="43" r="36" fill="none" stroke="var(--surface2)" stroke-width="9"/>
+        <circle id="ringFg" cx="43" cy="43" r="36" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2"/>
+      </svg>
+      <span class="num" id="ringNum">0%</span>
+    </div>
+    <div style="flex:1;min-width:240px">
+      <h2>تقدّمك في البرنامج</h2>
+      <p id="progressText">لم تُنهِ أي درس بعد — افتح الدرس الأول وابدأ. كل درس تنهيه اضغط زر «أنهيت هذا الدرس» داخله.</p>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= NAV ================= -->
+<nav class="tabs">
+  <div class="wrap tabs-in">
+    <a href="#roadmap">فهرس الفصول</a>
+    <a href="#lessons">الدروس</a>
+    <a href="#quiz">اختبر نفسك</a>
+    <a href="#chapter-quizzes">اختبارات الفصول</a>
+    <a href="#tools">الأدوات</a>
+    <a href="#glossary">المصطلحات</a>
+    <a href="#plan">خطة 12 أسبوعاً</a>
+    <a href="#careers">المسارات الوظيفية</a>
+    <a href="#rules">قواعد المختبر الآمن</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================= ROADMAP ================= -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <h2>فهرس الكتاب — خارطة الفصول</h2>
+      <p>لا تقفز بين الفصول عشوائياً. كل فصل يبني على الذي قبله، وإنهاء الفصل كاملاً يعني أنك جاهز للفصل التالي. هذا الفهرس هو نفس ترتيب الدروس في القسم التالي.</p>
+    </div>
+    <div class="road" id="roadList"></div>
+  </section>
+
+  <!-- ================= LESSONS ================= -->
+  <section id="lessons">
+    <div class="sec-head">
+      <h2>فصول الكتاب ودروسه</h2>
+      <p>اضغط أي درس لفتحه واقرأه كصفحة من كتاب: شرح، ثم نقاط أساسية، ثم تمرين عملي آمن على جهازك أو شبكتك أنت فقط. يمكنك تصفية الدروس حسب الفصل، والأوامر المكتوبة بالإنجليزية تُنسخ كما هي في الطرفية (Terminal).</p>
+    </div>
+    <div class="filters" id="levelFilters"></div>
+    <div id="lessonList"></div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz">
+    <div class="sec-head">
+      <h2>اختبر نفسك</h2>
+      <p>عشرة أسئلة من كل فصول الكتاب. اختر إجابة لكل سؤال ثم اضغط «صحّح إجاباتي» لترى نتيجتك وشرح كل إجابة.</p>
+    </div>
+    <div id="quizList"></div>
+    <div class="quiz-foot">
+      <button class="btn btn-primary" id="gradeBtn" type="button">صحّح إجاباتي</button>
+      <button class="btn btn-ghost" id="resetQuizBtn" type="button">إعادة الاختبار</button>
+      <span class="score" id="scoreText" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER QUIZZES ================= -->
+  <section id="chapter-quizzes">
+    <div class="sec-head">
+      <h2>اختبارات الفصول — اختبار شامل لكل فصل</h2>
+      <p>لكل فصل من الفصول السبعة اختباره الخاص المستقل: 6 أسئلة تغطي دروس الفصل الثلاثة كلها. أجب عن أسئلة أي فصل ثم اضغط «صحّح اختبار هذا الفصل» لترى نتيجته وشرح كل إجابة — ويمكنك إعادة أي اختبار وحده دون التأثير على بقية الاختبارات. لا تنتقل للفصل التالي قبل أن تتقن اختبار الفصل الحالي.</p>
+    </div>
+    <div id="chapterQuizList"></div>
+  </section>
+
+  <!-- ================= TOOLS ================= -->
+  <section id="tools">
+    <div class="sec-head">
+      <h2>أدوات المحترفين</h2>
+      <p>الأداة وحدها لا تصنع محترفاً — فهمك لما تفعله هو الأساس. هذه أشهر الأدوات التي ستصادفها في رحلتك، وكلها تُستعمل للفحص والدفاع والتعلم على أنظمتك الخاصة أو داخل مختبرك.</p>
+    </div>
+    <div class="grid" id="toolGrid"></div>
+  </section>
+
+  <!-- ================= GLOSSARY ================= -->
+  <section id="glossary">
+    <div class="sec-head">
+      <h2>معجم المصطلحات</h2>
+      <p>ابحث بأي كلمة عربية أو إنجليزية. حفظ هذه المصطلحات نصف الطريق لفهم أي درس أو فيديو في المجال.</p>
+    </div>
+    <div class="search-box">
+      <input type="search" id="glossSearch" placeholder="ابحث عن مصطلح… مثل: تشفير أو DNS" aria-label="بحث في المصطلحات" />
+    </div>
+    <div class="gloss" id="glossGrid"></div>
+    <p id="glossEmpty" class="hidden" style="color:var(--ink2)">لا توجد نتائج مطابقة — جرّب كلمة أخرى.</p>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section id="plan">
+    <div class="sec-head">
+      <h2>خطة دراسة 12 أسبوعاً</h2>
+      <p>بمعدل ساعة إلى ساعتين يومياً. إن كنت أبطأ أو أسرع فعدّل الأسابيع، لكن لا تغيّر الترتيب.</p>
+    </div>
+    <div class="plan" id="planList"></div>
+  </section>
+
+  <!-- ================= CAREERS ================= -->
+  <section id="careers">
+    <div class="sec-head">
+      <h2>المسارات الوظيفية والشهادات</h2>
+      <p>بعد إنهاء فصول الكتاب اختر اتجاهاً واحداً وتعمّق فيه. الشهادات تفتح باب المقابلات، لكن المشاريع العملية في مختبرك هي ما يثبت مهارتك.</p>
+    </div>
+    <div class="grid" id="careerGrid"></div>
+  </section>
+
+  <!-- ================= RULES ================= -->
+  <section id="rules">
+    <div class="sec-head">
+      <h2>قواعد المختبر الآمن</h2>
+      <p>هذه القواعد ليست شكلية — هي الفرق بين باحث أمن محترف وشخص يعرّض نفسه للمساءلة القانونية. التزم بها في كل تمرين في هذا البرنامج.</p>
+    </div>
+    <div class="rules">
+      <ul>
+        <li><b>تدرّب على أجهزتك وشبكتك فقط:</b> هاتفك، حاسوبك، راوتر منزلك، أو أجهزة افتراضية داخل مختبرك المعزول.</li>
+        <li><b>لا تفحص شبكة أو جهازاً لا تملكه</b> ولا تملك إذناً مكتوباً من صاحبه — حتى لو كان «للتجربة فقط».</li>
+        <li><b>المختبر معزول:</b> عند تجربة أي شيء حساس استعمل شبكة افتراضية داخلية (Host-Only) بدون اتصال بالإنترنت.</li>
+        <li><b>لا تنزّل أدوات من مصادر مجهولة</b> أو روابط تيليغرام عشوائية — كثير منها مصاب ببرمجيات خبيثة. المصادر الرسمية فقط.</li>
+        <li><b>وثّق كل ما تفعله:</b> التاريخ، الجهاز، الأمر، والنتيجة. التوثيق عادة المحترفين وأساس كتابة التقارير.</li>
+        <li><b>احمِ بياناتك أثناء التعلم:</b> كلمات مرور قوية ومختلفة، تحقق بخطوتين، ونسخ احتياطية قبل أي تجربة على نظامك.</li>
+        <li><b>هدفك الدفاع والفهم:</b> تتعلّم كيف تعمل الهجمات لتعرف كيف تصدّها وتحمي نفسك والآخرين — لا لتؤذي أحداً.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    برنامج تعليمي في الأمن السيبراني من الصفر إلى الاحتراف — كل التمارين مصممة لتُنفَّذ على أجهزتك وشبكتك الخاصة أو داخل مختبر معزول، وبأسلوب قانوني وأخلاقي.
+  </div>
+</footer>
+
+<script>
+/* ==================== DATA ==================== */
+var LEVELS = [
+  {id:0, name:"الفصل التمهيدي — قبل أن تبدأ", goal:"تفهم ما هو الأمن السيبراني وكيف يعمل الحاسوب والإنترنت قبل أي أداة.", weeks:"الأسبوع 1", hours:"3–4 ساعات"},
+  {id:1, name:"الفصل الأول — الشبكات", goal:"الشبكات هي ساحة اللعب كلها: عناوين IP، البروتوكولات، الراوتر والسويتش والكابلات.", weeks:"الأسابيع 2–3", hours:"6–8 ساعات"},
+  {id:2, name:"الفصل الثاني — لينكس وسطر الأوامر", goal:"أغلب أدوات الأمن تعمل على لينكس. هنا تتقن الطرفية والأوامر الأساسية وأوامر الشبكات.", weeks:"الأسابيع 4–5", hours:"6–8 ساعات"},
+  {id:3, name:"الفصل الثالث — قلب الأمن السيبراني", goal:"المفاهيم التي يقوم عليها المجال كله: مثلث CIA، التشفير، كلمات المرور، والبرمجيات الخبيثة.", weeks:"الأسابيع 6–7", hours:"6–8 ساعات"},
+  {id:4, name:"الفصل الرابع — الدفاع والحماية", goal:"تتحول من الفهم إلى التطبيق الدفاعي: جدران نارية، تأمين حساباتك، وتحليل حركة الشبكة.", weeks:"الأسابيع 8–9", hours:"6–8 ساعات"},
+  {id:5, name:"الفصل الخامس — الاختراق الأخلاقي في المختبر", goal:"منهجية اختبار الاختراق القانوني داخل مختبرك المعزول فقط: فحص، تحليل ثغرات، وتقرير.", weeks:"الأسابيع 10–11", hours:"8–10 ساعات"},
+  {id:6, name:"الفصل السادس — الاحتراف", goal:"تبني مختبرك الكامل، تنفّذ مشروع تخرّج، وتختار مسارك الوظيفي وشهادتك الأولى.", weeks:"الأسبوع 12 وما بعده", hours:"مشروع مفتوح"}
+];
+
+var LESSONS = [
+ /* ---- Level 0 ---- */
+ {lvl:0, t:"ما هو الأمن السيبراني؟", time:"20 دقيقة",
+  body:"الأمن السيبراني هو حماية الأجهزة والشبكات والبيانات من الوصول غير المصرّح به والسرقة والتخريب. هو ليس «اختراقاً» فقط كما يظهر في الأفلام: أغلب العاملين في المجال يقضون وقتهم في الدفاع والمراقبة والوقاية.",
+  points:["الدفاع (الفريق الأزرق): حماية الأنظمة واكتشاف الهجمات والرد عليها.","الهجوم الأخلاقي (الفريق الأحمر): محاكاة الهجوم بإذن رسمي لاكتشاف الثغرات قبل المجرمين.","الأمن عمل جماعي وقانوني: لا اختبار على أي نظام بدون إذن صاحبه."],
+  lab:"اكتب في دفترك: ما الأجهزة والحسابات التي تملكها أنت؟ (هاتف، بريد، راوتر…). هذه هي «سطح الهجوم» الخاص بك، وستتعلم حمايته درساً بعد درس."},
+ {lvl:0, t:"كيف يعمل الحاسوب والإنترنت؟", time:"25 دقيقة",
+  body:"الحاسوب يعالج البيانات بوحدة المعالجة (CPU) ويخزنها مؤقتاً في الذاكرة (RAM) ودائماً في القرص. نظام التشغيل (مثل ويندوز أو لينكس أو أندرويد) هو الوسيط بينك وبين العتاد. أما الإنترنت فهو شبكة عالمية من الأجهزة المتصلة تتبادل «حزم» بيانات صغيرة عبر بروتوكولات متفق عليها.",
+  points:["البيانات تنتقل مقسّمة إلى حزم (Packets) ثم تُجمّع عند الوصول.","كل خدمة على الإنترنت تعمل ببرنامج خادم (Server) ينتظر طلبات العملاء (Clients).","فهم هذه الصورة العامة يجعل كل دروس الشبكات القادمة سهلة."],
+  lab:"افتح متصفحك واكتب في شريط العنوان: example.com ثم لاحظ أن الصفحة وصلت إليك خلال أجزاء من الثانية — في الدروس القادمة ستعرف رحلة هذه الحزم خطوة بخطوة."},
+ {lvl:0, t:"الملفات والامتدادات وأنظمة التشغيل", time:"20 دقيقة",
+  body:"كل ملف له اسم وامتداد يدل على نوعه: txt للنصوص، jpg للصور، exe لبرامج ويندوز، apk لتطبيقات أندرويد، وsh لسكربتات لينكس. معرفة الامتدادات تحميك: ملف اسمه «صورة.jpg.exe» هو برنامج متنكّر في صورة صورة!",
+  points:["فعّل إظهار امتدادات الملفات في نظامك دائماً لترى النوع الحقيقي لكل ملف.","لا تفتح ملفات تنفيذية (exe / apk / sh) من مصادر لا تعرفها.","لينكس وويندوز وماك أنظمة مختلفة، لكن مفاهيم الملفات والصلاحيات واحدة تقريباً."],
+  lab:"في هاتفك أو حاسوبك: فعّل خيار «إظهار امتدادات الملفات»، ثم مرّر على مجلد التنزيلات وحدّد نوع كل ملف من امتداده فقط."},
+
+ /* ---- Level 1 ---- */
+ {lvl:1, t:"ما هي الشبكة؟ عنوانا IP وMAC", time:"30 دقيقة",
+  body:"الشبكة هي جهازان أو أكثر متصلون لتبادل البيانات. لكل جهاز على الشبكة عنوانان: عنوان IP منطقي يتغير حسب الشبكة (مثل 192.168.1.5 داخل منزلك)، وعنوان MAC فيزيائي ثابت مطبوع على كرت الشبكة (مثل AA:BB:CC:11:22:33). الراوتر في منزلك يوزّع عناوين IP على أجهزتك تلقائياً عبر خدمة DHCP.",
+  points:["IP = عنوان الجهاز داخل الشبكة، وMAC = بصمة كرت الشبكة الثابتة.","العناوين التي تبدأ بـ 192.168 أو 10 أو 172.16–31 هي عناوين خاصة داخلية لا تظهر على الإنترنت مباشرة.","عنوان IP العام هو ما يراه الإنترنت لبيتك كله، وتتقاسمه كل أجهزتك."],
+  lab:"على هاتفك: ادخل إعدادات الواي فاي ← شبكتك المتصلة، وابحث عن عنوان IP وعنوان MAC الخاص بهاتفك، ودوّنهما في دفترك.",
+  cmd:"ip addr        # عرض عناوين IP في لينكس وTermux\nip route       # معرفة عنوان الراوتر (البوابة)\narp -a         # الأجهزة المعروفة على شبكتك وعناوين MAC"},
+ {lvl:1, t:"نموذج OSI وبروتوكولات TCP/IP", time:"35 دقيقة",
+  body:"لكي تتكلم الأجهزة لغة واحدة قُسّم الاتصال إلى طبقات. نموذج OSI فيه 7 طبقات من الكابل الفعلي (الطبقة 1) حتى التطبيق الذي تراه (الطبقة 7: المتصفح). عملياً ستعمل أكثر مع نموذج TCP/IP وبروتوكولاته: IP للتوجيه، TCP لاتصال موثوق مرتب، UDP لاتصال سريع، DNS لترجمة أسماء المواقع إلى عناوين، وHTTP/HTTPS لتصفح الويب.",
+  points:["البورت (Port) هو «باب» مرقّم على الجهاز: 80 للويب، 443 للويب المشفر، 53 لـ DNS، 22 لـ SSH.","HTTPS يعني HTTP فوق تشفير TLS — بياناتك لا تُقرأ في الطريق.","عند أي مشكلة شبكة، فكّر بالطبقات من الأسفل: كابل؟ اتصال؟ عنوان؟ خدمة؟"],
+  lab:"اكتب أسماء 5 بروتوكولات بجانب وظيفة كل واحد منها من ذاكرتك، ثم راجع الدرس وصحّح. كرر حتى تحفظها تماماً.",
+  cmd:"ping -c 4 8.8.8.8     # اختبار الوصول إلى خادم DNS من Google\nnslookup example.com  # ترجمة اسم الموقع إلى عنوان IP\ncurl -I https://example.com   # رؤية ترويسات HTTP"},
+ {lvl:1, t:"الراوتر والسويتش وأنواع الكابلات", time:"30 دقيقة",
+  body:"السويتش (Switch) يربط أجهزة نفس الشبكة المحلية ويوصل كل حزمة لصاحبها حسب عنوان MAC. الراوتر (Router) يربط شبكتك بالإنترنت ويوجّه الحزم بين الشبكات. الكابلات أنواع: الزوج الملتوي (Twisted Pair مثل Cat6) الأكثر انتشاراً في المنازل والمكاتب، والكابل المحوري (Coaxial) المستخدم قديماً وللكاميرات والتلفاز، والألياف الضوئية (Fiber) الأسرع — تنقل البيانات بالضوء لمسافات طويلة وتُستخدم في العمود الفقري للإنترنت.",
+  points:["الكابل المحوري طبقاته: موصل نحاسي وسطي، عازل، شبكة معدنية للحماية من التشويش، ثم غلاف خارجي.","الألياف الضوئية طبقاتها: قلب زجاجي (Core) يحمل الضوء، غلاف عاكس (Cladding)، طبقة حماية، ثم الغلاف الخارجي.","الألياف أسرع ولا تتأثر بالتشويش الكهربائي، لكنها أغلى وأصعب في التركيب من النحاس."],
+  lab:"انظر خلف راوتر منزلك: حدّد الكابل القادم من الخارج (غالباً ألياف أو محوري أو DSL) والكابلات الخارجة لأجهزتك (غالباً Cat5e/Cat6 مكتوب عليها نوعها)."},
+
+ /* ---- Level 2 ---- */
+ {lvl:2, t:"لماذا لينكس؟ والتوزيعات الكبرى", time:"25 دقيقة",
+  body:"لينكس نظام تشغيل حر يعمل على معظم خوادم العالم وأدوات الأمن. توزيعة لينكس = نواة لينكس + مجموعة برامج بواجهة معينة. عائلتان كبريان: Debian (ومنها Ubuntu وKali المبنية عليها) وRed Hat (ومنها Fedora). Kali Linux توزيعة مخصصة لاختبار الاختراق تأتي بأدوات كثيرة مثبتة مسبقاً — لكنها أداة عمل داخل مختبر، وليست نظاماً للاستعمال اليومي.",
+  points:["تعلّم لينكس = تعلّم الطرفية، لأن المحترف يعمل بالأوامر أكثر من الفأرة.","ابدأ بـ Ubuntu أو Debian للتعلم العام، واستعمل Kali داخل جهاز افتراضي فقط.","Termux على هاتفك يعطيك بيئة لينكس مصغرة ممتازة للتدريب اليومي."],
+  lab:"افتح Termux في هاتفك (أو طرفية أي لينكس) واكتب الأمر uname -a لترى معلومات نظامك، ثم دوّن اسم النواة وإصدارها.",
+  cmd:"uname -a     # معلومات النظام والنواة\nwhoami       # من أنت كمستخدم؟\npwd          # أين أنت الآن؟ (المجلد الحالي)\nls -la       # عرض الملفات مع التفاصيل والصلاحيات"},
+ {lvl:2, t:"أوامر لينكس الأساسية بثقة", time:"35 دقيقة",
+  body:"الطرفية ليست صعبة — هي محادثة نصية مع النظام. تنقّل بـ cd، اعرض بـ ls، انسخ بـ cp، انقل بـ mv، اقرأ بـ cat، وابحث بـ grep. الصلاحيات تُقرأ هكذا: r للقراءة وw للكتابة وx للتنفيذ، وتظهر لكل ملف بأمر ls -l. وأمر sudo ينفّذ أمراً واحداً بصلاحيات المدير — استعمله بحذر ولا تعتد تشغيل كل شيء به.",
+  points:["المسار يبدأ من الجذر / ، ومجلدك الشخصي يُختصر بـ ~ .","النقطة . تعني المجلد الحالي، و.. تعني المجلد الأب.","أخطر خطأ للمبتدئ: نسخ أوامر من الإنترنت ولصقها دون فهمها. اقرأ كل أمر قبل تنفيذه."],
+  lab:"أنشئ مجلد تدريب، وداخله ملف نصي، ثم اعرض محتواه وانسخه وغيّر اسمه — كل ذلك بالأوامر فقط دون لمس أي واجهة رسومية.",
+  cmd:"mkdir training && cd training\n echo \"hello security\" > note.txt\ncat note.txt\ncp note.txt copy.txt\nmv copy.txt renamed.txt\nls -l"},
+ {lvl:2, t:"أوامر الشبكات في الطرفية", time:"35 دقيقة",
+  body:"الآن تجمع بين الشبكات والطرفية: ping لاختبار وصول جهاز، ip لعرض العناوين والبوابة، ss لعرض الاتصالات والبورتات المفتوحة على جهازك، وarp لعرض جدول عناوين MAC على شبكتك المحلية. هذه الأوامر الأربعة هي عدّة الفحص اليومية لأي متخصص شبكات أو أمن.",
+  points:["ping يرسل طلبات ICMP ويقيس زمن الرد — لا رد لا يعني دائماً أن الجهاز مطفأ، فقد يكون محمياً بجدار ناري.","ss -tlnp يعرض البورتات التي يستمع عليها جهازك أنت — كل بورت مفتوح خدمة يجب أن تعرفها.","تدرّب على هذه الأوامر على جهازك وشبكتك المنزلية فقط."],
+  lab:"نفّذ الأوامر الأربعة على جهازك، واكتب في دفترك: عنوان IP الخاص بك، عنوان الراوتر، وثلاثة بورتات مفتوحة على جهازك مع اسم خدمة كل واحد إن عرفتها.",
+  cmd:"ping -c 4 192.168.1.1   # جرّب عنوان راوترك\nip addr show\nss -tlnp\narp -a"},
+
+ /* ---- Level 3 ---- */
+ {lvl:3, t:"مثلث CIA والتهديدات والثغرات", time:"30 دقيقة",
+  body:"كل الأمن السيبراني يخدم ثلاث قيم تسمى مثلث CIA: السرية (Confidentiality) أن لا يصل للبيانات إلا أصحابها، والسلامة (Integrity) أن لا تُعدَّل دون علمك، والتوفّر (Availability) أن تكون الخدمة جاهزة عند الحاجة. المقابلات: التهديد هو من أو ما قد يضرّك (مخترق، برمجية خبيثة، خطأ بشري)، والثغرة هي نقطة الضعف (برنامج قديم، كلمة مرور ضعيفة)، والخطر = تهديد يستغل ثغرة.",
+  points:["إدارة المخاطر تعني: حدّد أصولك، اعرف ثغراتها، قلّل أثرها — وليس «حماية مطلقة» فهي غير موجودة.","أشهر الثغرات سببها بسيط: تحديثات مهملة وكلمات مرور ضعيفة وإعدادات افتراضية.","سجلّ الثغرات العالمي CVE يعطي كل ثغرة مشهورة رقماً ووصفاً ودرجة خطورة."],
+  lab:"اختر هاتفك كـ«أصل» واكتب: تهديدان محتملان، وثغرتين عندك فعلاً (فكّر بصدق)، وخطوة واحدة تقلّل الخطر اليوم."},
+ {lvl:3, t:"التشفير والهاش وكلمات المرور", time:"30 دقيقة",
+  body:"التشفير يحوّل البيانات إلى شكل لا يُقرأ إلا بمفتاح، وهو قابل للفك بالمفتاح الصحيح. الهاش (Hash) بصمة رقمية أحادية الاتجاه: من كلمة المرور نحسب بصمتها ونخزّن البصمة فقط، وعند تسجيل الدخول نقارن البصمات — لهذا الموقع السليم لا يعرف كلمتك الأصلية أصلاً. كلمة المرور القوية: طويلة (14 حرفاً فأكثر)، فريدة لكل حساب، وعبارة مركّبة من كلمات أسهل للحفظ وأصعب للتخمين من رموز قصيرة معقدة.",
+  points:["نفس المدخل يعطي دائماً نفس الهاش — ولهذا تُسرَّب قواعد «البصمات» وتُكسَر الكلمات الضعيفة بقواميس جاهزة.","لا تستعمل كلمة المرور نفسها في حسابين أبداً: تسريب واحد يفتح كل حساباتك.","مدير كلمات مرور + تحقق بخطوتين (2FA) = أكبر قفزة أمان لحساباتك الشخصية."],
+  lab:"احسب بصمة SHA-256 لعبارة من عندك بالأمر التالي، ثم غيّر حرفاً واحداً ولاحظ أن البصمة تتغير بالكامل — هذا هو «تأثير الانهيار» الذي يحمي كلمات المرور.",
+  cmd:"echo -n \"my phrase\" | sha256sum\necho -n \"my phrase!\" | sha256sum"},
+ {lvl:3, t:"البرمجيات الخبيثة والتصيّد — افهمها لتصدّها", time:"30 دقيقة",
+  body:"البرمجيات الخبيثة أنواع: فيروسات تلتصق بملفات، وديدان تنتشر وحدها عبر الشبكة، وأحصنة طروادة تتخفى داخل برامج تبدو مفيدة، وبرامج فدية تشفّر ملفاتك وتطلب مالاً لفكها. أما التصيّد (Phishing) فهو خداع البشر لا الأجهزة: رسالة أو صفحة مزيّفة تشبه خدمة حقيقية لسرقة بيانات الدخول. الدفاع ضد الاثنين يبدأ من الوعي: تحقق من عنوان المرسل والرابط قبل أي نقرة، ولا تُدخل كلمتك إلا في الموقع الرسمي الذي كتبت عنوانه بنفسك.",
+  points:["علامات التصيّد: استعجال وتهديد («حسابك سيُغلق خلال ساعة!»)، أخطاء لغوية، رابط لا يطابق اسم الخدمة.","المرفقات والملفات من رسائل مجهولة هي أشهر باب لدخول البرمجيات الخبيثة.","النسخ الاحتياطي المنتظم هو الحماية الحقيقية الوحيدة ضد برامج الفدية."],
+  lab:"افتح بريدك وابحث عن رسالة تنبيه أمني قديمة: افحص عنوان المرسل الحقيقي وقارنه بالمجال الرسمي للخدمة، وتدرّب على تمييز الرسائل المشبوهة دون فتح أي رابط فيها."},
+
+ /* ---- Level 4 ---- */
+ {lvl:4, t:"الجدران النارية وVPN والحماية الطرفية", time:"30 دقيقة",
+  body:"الجدار الناري (Firewall) حارس بوابة يقرر أي حركة شبكة تمر وأيها تُمنع، بناءً على قواعد: البورت، العنوان، والبرنامج. على جهازك الشخصي جدار النظام يكفي إن كان مفعّلاً ومحدّثاً. الـ VPN يبني نفقاً مشفراً بينك وبين خادم وسيط — مفيد على شبكات الواي فاي العامة لأنه يمنع صاحب الشبكة من رؤية محتوى حركتك، لكنه ينقل الثقة لمزوّد الـ VPN نفسه فلا يخفيك تماماً كما تُروّج الإعلانات.",
+  points:["القاعدة الذهبية: امنع كل شيء افتراضياً، واسمح فقط بما تحتاجه فعلاً.","حدّث نظامك وبرامجك دائماً — أغلب الاختراقات تستغل ثغرات لها إصلاح منشور أصلاً.","على الواي فاي العام: تجنّب العمليات الحساسة، أو استعمل VPN موثوقاً وبيانات هاتفك أولى."],
+  lab:"ادخل إعدادات جدار الحماية في نظامك وتأكد أنه مفعّل، ثم اعرض قائمة البرامج المسموح لها بالاتصال وراجعها: هل تعرف كل برنامج فيها؟"},
+ {lvl:4, t:"تأمين حساباتك وهاتفك عملياً", time:"30 دقيقة",
+  body:"أكثر الاختراقات الشخصية لا تحتاج عبقرية تقنية: كلمة مكررة مسرّبة، أو هاتف بلا قفل، أو تطبيق مقرصن. خطة التأمين: كلمات فريدة طويلة بمدير كلمات مرور، تحقق بخطوتين بتطبيق مصادقة (وليس SMS عند الإمكان)، قفل شاشة قوي، تحديثات تلقائية، وتطبيقات من المتجر الرسمي فقط. وراجع دورياً جلسات تسجيل الدخول في حساباتك المهمة وأغلق أي جهاز لا تعرفه.",
+  points:["تنبيهات تسجيل الدخول من جهاز غريب = تحرّك فوراً: غيّر كلمة المرور وأغلق كل الجلسات الأخرى.","تطبيقات APK من خارج المتجر الرسمي هي أشهر مصدر إصابة في هواتف أندرويد.","شارك موقعك وصورك وبياناتك بوعي: ما يُنشر لا يُسترد."],
+  lab:"نفّذ الآن على حساب بريدك الرئيسي: فعّل التحقق بخطوتين، وراجع صفحة «الأجهزة المسجّلة» وأزل أي جهاز لا تعرفه، وغيّر كلمته إن كانت مستعملة في مكان آخر."},
+ {lvl:4, t:"تحليل حركة الشبكة بـ Wireshark", time:"40 دقيقة",
+  body:"Wireshark يلتقط حزم شبكتك ويعرضها حزمةً حزمة: من أرسل؟ لمن؟ بأي بروتوكول؟ وهل المحتوى مشفر؟ هو أداة الدفاع والتشخيص الأولى: به ترى الفرق العملي بين HTTP المكشوف وHTTPS المشفر، وترى طلبات DNS وهي تترجم أسماء المواقع. التقط على شبكتك أنت فقط — التقاط حركة الآخرين دون إذن مخالفة واعتداء على خصوصيتهم.",
+  points:["الفلتر dns يعرض طلبات DNS فقط، وhttp يعرض حركة الويب غير المشفرة، وip.addr == يركّز على جهاز واحد.","حركة HTTPS تظهر مشفرة: ترى العناوين والحجوم، لا المحتوى — وهذه هي فائدة التشفير عملياً.","احفظ لقطة (ملف pcap) من شبكتك المنزلية وحلّلها على مهل: هذه مهارة تُبنى بالممارسة."],
+  lab:"في Wireshark على حاسوبك المتصل بشبكتك: التقط دقيقة واحدة أثناء فتح موقع، ثم صفِّ بـ dns وجرّب أن تتبع طلب موقع واحد من الترجمة حتى الاتصال."},
+
+ /* ---- Level 5 ---- */
+ {lvl:5, t:"منهجية الاختراق الأخلاقي القانوني", time:"30 دقيقة",
+  body:"اختبار الاختراق (Penetration Testing) عمل احترافي بعقد وإذن مكتوب يحدد النطاق والوقت والمسموح. مراحله: جمع المعلومات، الفحص والمسح، تحليل الثغرات، محاولة الاستغلال المضبوطة داخل النطاق، ثم — وهي الأهم — كتابة تقرير واضح بالثغرات وخطورتها وكيفية إصلاحها. بدون إذن مكتوب ونطاق محدد، نفس الأفعال تصبح جريمة مهما كانت النية حسنة.",
+  points:["القاعدة الذهبية للمجال كله: لا إذن = لا اختبار. نقطة.","المختبر المعزول هو مكانك الشرعي للتجربة: أجهزة افتراضية وشبكة داخلية لا تتصل بأحد.","قيمة المختبر الأخلاقي في تقريره وإصلاحاته، لا في «الدخول» بحد ذاته."],
+  lab:"اكتب «قواعد اشتباك» لمختبرك الخاص من صفحة واحدة: الأجهزة المشمولة (افتراضية فقط)، الشبكة المعزولة، ما الممنوع تماماً، وكيف توثّق كل خطوة."},
+ {lvl:5, t:"فحص الشبكة بـ Nmap — على شبكتك فقط", time:"40 دقيقة",
+  body:"Nmap أشهر أداة لاكتشاف الأجهزة والبورتات والخدمات على الشبكة. في شبكتك المنزلية يساعدك دفاعياً: ما الأجهزة المتصلة براوترك؟ ما البورتات المفتوحة على حاسوبك؟ هل ظهر جهاز غريب؟ المسح الأساسي يكتشف الأجهزة الحية، ومسح الخدمات (-sV) يحاول معرفة اسم وإصدار الخدمة خلف كل بورت مفتوح — إصدار قديم يعني غالباً ثغرات معروفة يجب تحديثها.",
+  points:["افحص شبكتك المنزلية دورياً وقارن قائمة الأجهزة بما تعرفه — جهاز مجهول علامة خطر.","كل بورت مفتوح لا تحتاجه: أغلقه أو عطّل خدمته. تقليل سطح الهجوم أساس الدفاع.","لا تمسح شبكات الجامعة أو العمل أو أي شبكة لا تملكها — المسح وحده قد يُعدّ تصرفاً عدائياً."],
+  lab:"امسح شبكتك المنزلية بالأمرين التاليين ودوّن: عدد الأجهزة، وأي جهاز لم تتعرّف عليه، والبورتات المفتوحة على حاسوبك.",
+  cmd:"nmap -sn 192.168.1.0/24     # اكتشاف الأجهزة على شبكتك\nnmap -sV 192.168.1.1        # خدمات راوترك\nnmap -sV localhost          # بورتات حاسوبك أنت"},
+ {lvl:5, t:"تحليل الثغرات وكتابة التقرير", time:"35 دقيقة",
+  body:"بعد الفحص تأتي المهارة الأعلى قيمة: التحليل. لكل خدمة قديمة أو إعداد ضعيف ابحث في قواعد الثغرات (CVE) عن خطورته، ورتّب النتائج: حرجة، عالية، متوسطة، منخفضة. ثم اكتب تقريراً بلغة يفهمها صاحب النظام: ماذا وجدت؟ ما الخطر الحقيقي؟ وكيف يُصلَح خطوة بخطوة؟ أدوات فحص تلقائي مثل Nessus أو OpenVAS تساعد في المختبر، لكن فهمك أنت هو من يميّز الثغرة الحقيقية من الإنذار الكاذب.",
+  points:["ليست كل نتيجة من أداة فحص ثغرة حقيقية — تحقق يدوياً قبل أن تكتبها في تقرير.","الإصلاح جزء من النتيجة: نسخة التحديث، الإعداد الصحيح، أو إغلاق الخدمة.","درّب نفسك على أهداف تدريبية مصممة للتعليم داخل مختبرك (أنظمة افتراضية قديمة متعمدة الضعف مثل Metasploitable)."],
+  lab:"خذ نتائج فحص درس Nmap السابق واكتب تقريراً من صفحة: جدول بالنتائج وخطورتها، ثم ثلاث توصيات إصلاح مرتبة من الأهم."},
+
+ /* ---- Level 6 ---- */
+ {lvl:6, t:"بناء مختبرك المعزول الكامل", time:"40 دقيقة",
+  body:"المختبر هو المكان الذي تتحول فيه المعرفة إلى مهارة. البنية البسيطة: برنامج أجهزة افتراضية (VirtualBox مجاني)، جهاز مهاجم تدريبي (Kali Linux)، وجهاز هدف تدريبي ضعيف عمداً (مثل Metasploitable أو ويندوز قديم غير محدّث)، وكلها على شبكة داخلية Host-Only معزولة عن الإنترنت وعن شبكة منزلك. على الهاتف، Termux يعطيك بيئة تدريب خفيفة للأوامر والفحص على شبكتك. لقطات Snapshot قبل كل تجربة تتيح لك التراجع النظيف.",
+  points:["العزل أولاً: شبكة Host-Only أو Internal — لا تجارب على شبكة فيها أجهزة حقيقية للآخرين.","وثّق بنية مختبرك برسم بسيط: كل جهاز، نظامه، عنوانه، ودوره.","ابدأ صغيراً (جهازان افتراضيان) وكبّر عند الحاجة — المختبر الضخم المعقّد عائق لا ميزة."],
+  lab:"ارسم مخطط مختبرك على ورقة أو في ملف: الجهاز المضيف، الجهازان الافتراضيان، نوع الشبكة المعزولة، وعناوين IP التي ستعطيها لكل واحد."},
+ {lvl:6, t:"الشهادات والمسارات الوظيفية", time:"25 دقيقة",
+  body:"المسارات الكبرى: محلل مركز عمليات أمنية (SOC Analyst) يراقب التنبيهات ويرد على الحوادث — أشهر باب دخول للمبتدئين؛ مختبر اختراق (Pentester) يختبر الأنظمة بإذن ويكتب التقارير؛ مهندس أمن شبكات يبني الدفاعات ويديرها؛ وباحث ثغرات ومتخصص استجابة للحوادث مع الخبرة. شهادات البداية المعروفة: CompTIA Security+ للأساسيات العامة، ثم CEH للجانب الهجومي الأخلاقي، وشهادات شبكات مثل CCNA تقوّي أي مسار.",
+  points:["اختر مساراً واحداً لثلاثة أشهر على الأقل قبل التفكير في التبديل.","الشهادة تفتح المقابلة، والمشاريع الموثقة (تقارير مختبرك) تجتازها.","الإنجليزية التقنية استثمار موازٍ لا غنى عنه: أغلب المصادر والوثائق بها."],
+  lab:"اختر مسارك الأول واكتب: الشهادة المستهدفة، ثلاثة مواضيع ناقصة عندك لها، وخطة شهر لسدّها بمصادر رسمية."},
+ {lvl:6, t:"مشروع التخرّج وخطة 90 يوماً", time:"30 دقيقة",
+  body:"اختم البرنامج بمشروع واحد موثّق يجمع كل شيء: مثال جاهز — «تدقيق أمني كامل لشبكتي المنزلية ومختبري»: جرد الأجهزة بـ Nmap، فحص بورتات أجهزتك، تحليل لقطة Wireshark، مراجعة إعدادات الراوتر وكلمات المرور، ثم تقرير نهائي بالتوصيات وما نفّذته منها. هذا المشروع هو أول عمل حقيقي في ملفك المهني، وأساس ما ستعرضه في أي مقابلة.",
+  points:["قسّم المشروع: أسبوع للجرد، أسبوع للفحص والتحليل، أسبوع للإصلاح، وأسبوع للتقرير النهائي.","انشر ملخصاً نظيفاً من مشروعك (دون أي بيانات حساسة) في ملفك على GitHub إن أحببت — أصحاب العمل يحبون الأدلة العملية.","بعد المشروع: كرر الدورة بعمق أكبر في مسارك الذي اخترته، وابدأ التحضير لشهادتك الأولى."],
+  lab:"اكتب صفحة مشروعك الآن: العنوان، الأهداف، الأدوات، الأجهزة المشمولة (أجهزتك فقط)، والمنتج النهائي (تقرير من كم صفحة؟)."}
+];
+
+var QUIZ = [
+ {q:"ما وظيفة عنوان MAC؟", opts:["ترجمة أسماء المواقع إلى عناوين","التعريف الفيزيائي الثابت بكرت الشبكة","تشفير حركة الويب","توزيع عناوين IP على الأجهزة"], a:1, ex:"عنوان MAC بصمة ثابتة لكرت الشبكة يعمل داخل الشبكة المحلية، بينما IP عنوان منطقي متغير، وDHCP هو من يوزّع عناوين IP."},
+ {q:"أي بروتوكول يترجم اسم الموقع (مثل example.com) إلى عنوان IP؟", opts:["HTTP","DHCP","DNS","TCP"], a:2, ex:"DNS هو «دليل هاتف» الإنترنت: يحوّل الأسماء التي نحفظها إلى عناوين IP التي تفهمها الأجهزة."},
+ {q:"ما البورت الافتراضي لحركة الويب المشفرة HTTPS؟", opts:["80","443","22","53"], a:1, ex:"443 لـ HTTPS، و80 لـ HTTP العادي، و22 لـ SSH، و53 لـ DNS."},
+ {q:"أي طبقة في نموذج OSI تمثّل الكابلات والإشارات الفعلية؟", opts:["طبقة التطبيقات (7)","طبقة الشبكة (3)","الطبقة الفيزيائية (1)","طبقة النقل (4)"], a:2, ex:"الطبقة الأولى هي الفيزيائية: الكابلات والإشارات. والتفكير بالطبقات من الأسفل للأعلى أسرع طريقة لتشخيص مشاكل الشبكة."},
+ {q:"ما الفرق الصحيح بين التشفير والهاش؟", opts:["لا فرق بينهما","التشفير يُفكّ بمفتاح، والهاش بصمة أحادية الاتجاه لا تُعكس","الهاش أسرع دائماً","التشفير يستخدم لكلمات المرور فقط"], a:1, ex:"التشفير ذهاب وإياب بالمفتاح. الهاش اتجاه واحد: نحسب البصمة ونقارنها، ولهذا تُخزَّن بصمات كلمات المرور لا الكلمات نفسها."},
+ {q:"أي خيار يعبّر عن مثلث CIA؟", opts:["السرية والسلامة والتوفّر","السرعة والسهولة والسعر","الهجوم والدفاع والمراقبة","الشبكة والنظام والتطبيق"], a:0, ex:"CIA = Confidentiality, Integrity, Availability: سرية البيانات، سلامتها من التعديل، وتوفّرها عند الحاجة."},
+ {q:"وصلتك رسالة: «حسابك سيُغلق خلال ساعة! ادخل من هذا الرابط فوراً». ما التصرف الصحيح؟", opts:["الدخول من الرابط بسرعة قبل الإغلاق","تجاهل الرابط والدخول للخدمة من تطبيقها أو موقعها الرسمي الذي تكتبه بنفسك","إعادة إرسال الرسالة للأصدقاء للتحذير","الرد على الرسالة وطلب التوضيح"], a:1, ex:"الاستعجال والتهديد علامة تصيّد كلاسيكية. القاعدة: لا تدخل بياناتك إلا عبر القناة الرسمية التي تصلها بنفسك."},
+ {q:"ما وظيفة أمر nmap -sn 192.168.1.0/24 عند تشغيله على شبكتك المنزلية؟", opts:["اختراق أجهزة الجيران","اكتشاف الأجهزة المتصلة بشبكتك","تسريع الإنترنت","حذف الفيروسات"], a:1, ex:"الخيار -sn هو اكتشاف الأجهزة الحية (Ping Scan) دون فحص بورتات — أداة جرد دفاعية لشبكتك أنت فقط."},
+ {q:"أي ممارسة هي الأقوى لحماية حساباتك الشخصية؟", opts:["كلمة مرور واحدة معقدة لكل الحسابات","كلمات فريدة طويلة + تحقق بخطوتين","تغيير كلمة المرور كل يوم","حفظ الكلمات في ملاحظة بالهاتف"], a:1, ex:"الكلمة الفريدة تمنع تسريباً واحداً من فتح كل حساباتك، والتحقق بخطوتين يضيف حاجزاً حتى لو سُرقت الكلمة."},
+ {q:"ما الشرط الذي يجعل اختبار الاختراق «أخلاقياً» وقانونياً؟", opts:["أن تكون النية حسنة","أن يتم داخل مختبر معزول أو بإذن مكتوب من صاحب النظام ضمن نطاق محدد","أن لا يكتشفك أحد","أن تستخدم أدوات مجانية"], a:1, ex:"الإذن المكتوب والنطاق المحدد — أو مختبرك المعزول الخاص — هو وحده ما يفصل الباحث الأخلاقي عن المخالف للقانون."}
+];
+
+var CHAPTER_QUIZZES = [
+ /* الفصل التمهيدي — دروس: ما هو الأمن السيبراني؟ / كيف يعمل الحاسوب والإنترنت؟ / الملفات والامتدادات */
+ {lvl:0, qs:[
+  {q:"ما التعريف الأدق للأمن السيبراني؟", opts:["اختراق أجهزة الآخرين","حماية الأجهزة والشبكات والبيانات من الوصول غير المصرّح به والسرقة والتخريب","تثبيت برامج مكافحة الفيروسات فقط","إخفاء هويتك على الإنترنت"], a:1, ex:"الأمن السيبراني مجال واسع يقوم أغلبه على الدفاع والمراقبة والوقاية، وليس «الاختراق» كما يظهر في الأفلام."},
+  {q:"ما مهمة الفريق الأزرق (الدفاع)؟", opts:["محاكاة الهجوم لاكتشاف الثغرات","حماية الأنظمة واكتشاف الهجمات والرد عليها","كتابة الفيروسات للتدريب","إدارة كلمات مرور الموظفين فقط"], a:1, ex:"الفريق الأزرق يدافع ويراقب ويرد على الحوادث، بينما الفريق الأحمر يحاكي الهجوم بإذن رسمي لاكتشاف الثغرات قبله."},
+  {q:"ما وظيفة وحدة المعالجة المركزية CPU؟", opts:["تخزين الملفات بشكل دائم","معالجة البيانات وتنفيذ العمليات","عرض الصورة على الشاشة","توصيل الجهاز بالإنترنت"], a:1, ex:"الـ CPU يعالج وينفّذ، والذاكرة RAM تخزّن مؤقتاً أثناء العمل، والقرص يخزّن بشكل دائم."},
+  {q:"كيف تنتقل البيانات عبر الإنترنت بين جهازين؟", opts:["كملف واحد كامل دفعة واحدة","مقسّمة إلى حزم صغيرة تُجمّع عند الوصول","عبر إشارات صوتية فقط","لا تنتقل — تُنسخ على الخادم فقط"], a:1, ex:"تُقسّم البيانات إلى حزم (Packets) تسافر عبر الشبكة ثم تُعاد تجميعها عند الطرف المستقبِل."},
+  {q:"ملف وصل إليك باسم «صورة.jpg.exe» — ما حقيقته؟", opts:["صورة عادية بامتداد مزدوج","برنامج تنفيذي متنكّر في هيئة صورة","ملف مضغوط","صورة عالية الجودة"], a:1, ex:"الامتداد الحقيقي هو الأخير: exe يعني برنامج ويندوز تنفيذي. لهذا يجب تفعيل إظهار الامتدادات دائماً وعدم فتح ملفات تنفيذية من مصادر مجهولة."},
+  {q:"ما دور نظام التشغيل (مثل لينكس أو ويندوز أو أندرويد)؟", opts:["هو تطبيق لتصفح الإنترنت","وسيط بين المستخدم والبرامج من جهة وعتاد الحاسوب من جهة أخرى","جهاز داخل الحاسوب","نوع من كابلات الشبكة"], a:1, ex:"نظام التشغيل يدير العتاد والملفات والصلاحيات ويشغّل البرامج — وهو الطبقة التي تتعامل معها في كل دروس هذا الكتاب."}
+ ]},
+ /* الفصل الأول — الشبكات */
+ {lvl:1, qs:[
+  {q:"ما الفرق الجوهري بين عنوان IP وعنوان MAC؟", opts:["لا فرق بينهما","IP منطقي يتغير حسب الشبكة، وMAC فيزيائي ثابت لكرت الشبكة","MAC يتغير كل يوم، وIP ثابت أبداً","IP للهواتف فقط وMAC للحواسيب فقط"], a:1, ex:"مثال: هاتفك قد يأخذ 192.168.1.5 اليوم وعنواناً آخر غداً، لكن عنوان MAC الخاص بكرته يبقى ثابتاً ويعمل داخل الشبكة المحلية."},
+  {q:"ما الخدمة التي توزّع عناوين IP تلقائياً على أجهزة منزلك؟", opts:["DNS","DHCP","HTTP","FTP"], a:1, ex:"خدمة DHCP في الراوتر تعطي كل جهاز عنوان IP تلقائياً عند اتصاله، بدل ضبطه يدوياً جهازاً جهازاً."},
+  {q:"أي مجموعة عناوين تُعدّ عناوين خاصة داخلية لا تظهر على الإنترنت مباشرة؟", opts:["8.8.8.8 و1.1.1.1","192.168.x.x و10.x.x.x و172.16–31.x.x","أي عنوان يبدأ بـ 200","لا توجد عناوين خاصة"], a:1, ex:"نطاقات 192.168 و10 و172.16–31 محجوزة للشبكات الداخلية، وعنوان IP العام لبيتك هو وحده ما يراه الإنترنت وتتقاسمه أجهزتك."},
+  {q:"بمَ يوجّه السويتش (Switch) الحزم داخل الشبكة المحلية؟", opts:["باسم الموقع","بعنوان MAC للجهاز المقصود","بكلمة المرور","بشكل عشوائي لكل الأجهزة"], a:1, ex:"السويتش يقرأ عنوان MAC ويوصل الحزمة لصاحبها فقط داخل نفس الشبكة، بينما الراوتر يربط شبكتك بشبكات أخرى والإنترنت."},
+  {q:"ما الترتيب الصحيح لطبقات الكابل المحوري (Coaxial) من الداخل إلى الخارج؟", opts:["غلاف خارجي، عازل، شبكة معدنية، موصل وسطي","موصل نحاسي وسطي، عازل، شبكة معدنية للحماية من التشويش، غلاف خارجي","قلب زجاجي، غلاف عاكس، حماية، غلاف خارجي","أزواج ملتوية ثم غلاف فقط"], a:1, ex:"المحوري: موصل وسطي يحمل الإشارة، حوله عازل، ثم شبكة معدنية تدرع التشويش، ثم الغلاف الخارجي. أما القلب الزجاجي والغلاف العاكس فهما طبقتا الألياف الضوئية."},
+  {q:"لماذا تُفضَّل الألياف الضوئية للمسافات الطويلة والعمود الفقري للإنترنت؟", opts:["لأنها أرخص من النحاس","لأنها تنقل البيانات بالضوء بسرعة عالية ولا تتأثر بالتشويش الكهربائي","لأنها لا تحتاج أي أجهزة","لأنها تعمل بدون كهرباء نهائياً عند الطرفين"], a:1, ex:"الألياف أسرع بكثير ومحصّنة ضد التشويش الكهربائي، لكنها أغلى وأصعب تركيباً من كابلات النحاس مثل Cat6."}
+ ]},
+ /* الفصل الثاني — لينكس وسطر الأوامر */
+ {lvl:2, qs:[
+  {q:"أي توزيعات مبنية على عائلة Debian؟", opts:["Fedora فقط","Ubuntu وKali Linux","Red Hat فقط","أندرويد وiOS"], a:1, ex:"العائلتان الكبريان: Debian (ومنها Ubuntu وKali المبنية عليها) وRed Hat (ومنها Fedora)."},
+  {q:"ما الأمر الذي يعرض معلومات النظام ونواة لينكس؟", opts:["ls -la","uname -a","cd ..","cat /etc/hosts فقط"], a:1, ex:"الأمر uname -a يعرض اسم النظام والنواة وإصدارها ومعمارية الجهاز في سطر واحد."},
+  {q:"في نتيجة ls -l ظهرت الصلاحيات rwxr-xr-- — ماذا تعني x؟", opts:["حذف","تنفيذ","إخفاء","ضغط"], a:1, ex:"الحروف الثلاثة: r للقراءة، w للكتابة، x للتنفيذ — وتظهر منفصلة للمالك والمجموعة والآخرين."},
+  {q:"ما الاستعمال الصحيح لأمر sudo؟", opts:["تشغيل كل الأوامر به دائماً","تنفيذ أمر واحد محدد بصلاحيات المدير عند الحاجة فقط","حذف الملفات المقفلة","تسريع الطرفية"], a:1, ex:"sudo صلاحية قوية: استعمله لأمر واحد مفهوم عند الحاجة، ولا تنسخ أي أمر من الإنترنت وتنفّذه به دون فهمه أولاً."},
+  {q:"ما الأمر الذي يعرض البورتات التي يستمع عليها جهازك أنت؟", opts:["ping","ss -tlnp","arp -a","mkdir"], a:1, ex:"الأمر ss -tlnp يعرض اتصالات جهازك والبورتات المستمعة عليها — كل بورت مفتوح خدمة يجب أن تعرفها وتحتاجها."},
+  {q:"بأي بروتوكول يعمل أمر ping لاختبار وصول جهاز؟", opts:["HTTP","ICMP","DNS","SSH"], a:1, ex:"ping يرسل طلبات ICMP ويقيس زمن الرد. تنبيه الدرس: غياب الرد لا يعني دائماً أن الجهاز مطفأ، فقد يحجبه جدار ناري."}
+ ]},
+ /* الفصل الثالث — قلب الأمن السيبراني */
+ {lvl:3, qs:[
+  {q:"ما المقصود بسلامة البيانات (Integrity) في مثلث CIA؟", opts:["أن تكون البيانات متاحة دائماً","أن لا تُعدَّل البيانات دون علم صاحبها وصلاحيته","أن تكون البيانات مشفرة","أن تكون البيانات سريعة الوصول"], a:1, ex:"المثلث: السرية (لا يصل إلا أصحابها)، السلامة (لا تعديل خفي)، التوفّر (جاهزة عند الحاجة)."},
+  {q:"متى يتحقق «الخطر» فعلياً حسب مفاهيم هذا الفصل؟", opts:["عند وجود تهديد فقط","عندما يستغل تهديدٌ ثغرةً موجودة","عند شراء جهاز جديد","عند انقطاع الإنترنت"], a:1, ex:"الخطر = تهديد يستغل ثغرة. إدارة المخاطر: حدّد أصولك، اعرف ثغراتها، وقلّل أثرها — فالحماية المطلقة غير موجودة."},
+  {q:"ما هو سجلّ CVE؟", opts:["برنامج مكافحة فيروسات","سجلّ عالمي يعطي كل ثغرة مشهورة رقماً ووصفاً ودرجة خطورة","نوع من الجدران النارية","شهادة احترافية"], a:1, ex:"CVE هو المرجع الموحّد للثغرات: به تبحث عن خطورة أي خدمة قديمة أو إصدار ضعيف تجده في فحوصاتك."},
+  {q:"لماذا لا يعرف الموقع السليم كلمة مرورك الأصلية أصلاً؟", opts:["لأنه يحذفها بعد الدخول","لأنه يخزّن بصمة الهاش فقط ويقارن البصمات عند الدخول","لأنه يرسلها لبريدك","لأنه يشفرها بكلمتك نفسها"], a:1, ex:"يُخزَّن الهاش لا الكلمة. ولهذا تُسرَّب قواعد البصمات وتُكسر الكلمات الضعيفة بقواميس جاهزة، بينما تصمد الطويلة الفريدة."},
+  {q:"أي كلمة مرور هي الأقوى عملياً؟", opts:["P@ss1 قصيرة برموز معقدة","عبارة طويلة من كلمات مركّبة (14 حرفاً فأكثر) فريدة لهذا الحساب فقط","تاريخ ميلادك مع اسمك","نفس كلمة حساباتك الأخرى لكن مع رقم إضافي"], a:1, ex:"الطول والفرادة أهم من التعقيد الشكلي، والعبارة المركّبة أسهل حفظاً وأصعب تخميناً من رمز قصير معقد."},
+  {q:"ما الفرق بين الدودة (Worm) وحصان طروادة (Trojan)؟", opts:["لا فرق","الدودة تنتشر وحدها عبر الشبكة، وحصان طروادة يتخفى داخل برنامج يبدو مفيداً","الدودة للهواتف فقط","حصان طروادة ينتشر بالبريد حصراً"], a:1, ex:"الفيروس يلتصق بملفات، الدودة تنتشر ذاتياً، حصان طروادة يتنكر ببرنامج نافع، وبرنامج الفدية يشفّر ملفاتك ويطلب مالاً — ودرعك ضد الفدية هو النسخ الاحتياطي المنتظم."}
+ ]},
+ /* الفصل الرابع — الدفاع والحماية */
+ {lvl:4, qs:[
+  {q:"ما القاعدة الذهبية عند ضبط جدار ناري؟", opts:["اسمح بكل شيء وامنع المشبوه فقط","امنع كل شيء افتراضياً واسمح فقط بما تحتاجه فعلاً","أوقف الجدار لتسريع الشبكة","اسمح لكل برامج النظام تلقائياً"], a:1, ex:"المنع الافتراضي مع سماح مدروس يقلّل سطح الهجوم إلى الحد الأدنى — وهو نفس منطق إغلاق كل بورت لا تحتاجه."},
+  {q:"ما الحقيقة الصحيحة عن الـ VPN؟", opts:["يخفيك تماماً عن كل الجهات","يبني نفقاً مشفراً يحمي حركتك على الواي فاي العام، لكنه ينقل الثقة إلى مزوّد الـ VPN نفسه","يمنع الفيروسات من جهازك","بديل عن كلمات المرور القوية"], a:1, ex:"الـ VPN يحميك من صاحب الشبكة العامة وفضول من في الطريق، لكن مزوّده يستطيع رؤية حركتك — فهو نقل للثقة وليس اختفاءً كما تروّج الإعلانات."},
+  {q:"أي وسيلة تحقق بخطوتين هي الأفضل عند توفرها؟", opts:["رسائل SMS","تطبيق مصادقة (Authenticator)","سؤال سري","بصمة صديق"], a:1, ex:"درس تأمين الحسابات: فعّل 2FA بتطبيق مصادقة بدل SMS عند الإمكان، مع كلمات فريدة بمدير كلمات مرور وقفل شاشة قوي وتحديثات تلقائية."},
+  {q:"وصل تنبيه: تسجيل دخول لحساب بريدك من جهاز لا تعرفه. ما خطوتك الأولى؟", opts:["تجاهله إن لم يتكرر","تغيير كلمة المرور فوراً وإغلاق كل الجلسات الأخرى ومراجعة الأجهزة المسجّلة","حذف التطبيق","إنشاء حساب جديد وترك القديم"], a:1, ex:"تنبيه جهاز غريب = تحرّك فوري: غيّر الكلمة، أغلق الجلسات، وراجع صفحة الأجهزة — فالتأخر يمنح الدخيل وقتاً لتثبيت نفسه."},
+  {q:"في Wireshark، أي فلتر يعرض طلبات ترجمة أسماء المواقع فقط؟", opts:["http","dns","tcp.port == 443","arp"], a:1, ex:"الفلتر dns يعرض طلبات DNS، وhttp يعرض الويب غير المشفر، وip.addr == يركّز على جهاز واحد."},
+  {q:"عند التقاط حركة HTTPS في Wireshark، ماذا ترى وماذا لا ترى؟", opts:["ترى كل شيء بما فيه كلمات المرور","ترى العناوين والحجوم، ولا ترى المحتوى لأنه مشفر","لا ترى شيئاً إطلاقاً","ترى المحتوى بعد إغلاق البرنامج"], a:1, ex:"هذه فائدة التشفير عملياً: الاتجاهات والحجوم ظاهرة، والمحتوى مقفل. وتذكّر: التقط على شبكتك أنت فقط."}
+ ]},
+ /* الفصل الخامس — الاختراق الأخلاقي في المختبر */
+ {lvl:5, qs:[
+  {q:"ما آخر مرحلة — والأهم — في منهجية اختبار الاختراق؟", opts:["جمع المعلومات","كتابة تقرير واضح بالثغرات وخطورتها وكيفية إصلاحها","حذف الآثار","شراء أدوات جديدة"], a:1, ex:"المراحل: جمع معلومات، فحص، تحليل ثغرات، استغلال مضبوط داخل النطاق، ثم التقرير — وقيمة المختبر الأخلاقي في تقريره وإصلاحاته."},
+  {q:"ما الذي يفصل الباحث الأخلاقي عن المخالف للقانون عند تنفيذ نفس الأفعال التقنية؟", opts:["حسن النية","إذن مكتوب ونطاق محدد — أو مختبره المعزول الخاص","استعمال أدوات مجانية","عدم اكتشافه"], a:1, ex:"القاعدة الذهبية للمجال كله: لا إذن = لا اختبار. النية الحسنة وحدها لا تحميك قانونياً."},
+  {q:"ما وظيفة الأمر nmap -sn 192.168.1.0/24 على شبكتك المنزلية؟", opts:["فحص بورتات كل الأجهزة","اكتشاف الأجهزة الحية المتصلة بشبكتك دون فحص بورتات","إيقاف الأجهزة الغريبة","تغيير عناوين الشبكة"], a:1, ex:"الخيار -sn اكتشاف للأجهزة الحية (Ping Scan) — خطوة الجرد الأولى قبل أي فحص أعمق لشبكتك أنت."},
+  {q:"ماذا يضيف الخيار -sV في Nmap؟", opts:["إخفاء الفحص","محاولة معرفة اسم وإصدار الخدمة خلف كل بورت مفتوح","حذف النتائج القديمة","تسريع الفحص فقط"], a:1, ex:"معرفة الإصدار مهمة دفاعياً: إصدار قديم يعني غالباً ثغرات معروفة لها أرقام CVE ويجب تحديثه."},
+  {q:"وجدت خدمة قديمة في فحصك — ما خطوتك التحليلية الصحيحة؟", opts:["تجاهلها ما دامت تعمل","البحث عنها في قواعد CVE لمعرفة خطورتها وترتيبها (حرجة/عالية/متوسطة/منخفضة) ثم اقتراح الإصلاح","نشرها على الإنترنت","إعادة تشغيل الجهاز"], a:1, ex:"ليست كل نتيجة ثغرة حقيقية: تحقق يدوياً، رتّب حسب الخطورة، واجعل الإصلاح جزءاً من نتيجتك في التقرير."},
+  {q:"لماذا لا يجوز مسح شبكة الجامعة أو العمل بـ Nmap «للتجربة فقط»؟", opts:["لأن Nmap لا يعمل عليها","لأن المسح وحده قد يُعدّ تصرفاً عدائياً على شبكة لا تملكها ولا تملك إذناً بفحصها","لأنه يبطئ جهازك","لأنه يحتاج إنترنت سريعاً"], a:1, ex:"نفس قاعدة الإذن: افحص شبكتك المنزلية ومختبرك فقط، وقارن قائمة أجهزتها دورياً بما تعرفه."}
+ ]},
+ /* الفصل السادس — الاحتراف */
+ {lvl:6, qs:[
+  {q:"ما نوع شبكة الأجهزة الافتراضية الصحيح لمختبر الاختراق المعزول؟", opts:["مفتوحة على الإنترنت مباشرة","Host-Only أو Internal — معزولة عن الإنترنت وعن شبكة المنزل","نفس شبكة المنزل بكل أجهزتها","شبكة الواي فاي العامة"], a:1, ex:"العزل أولاً: لا تجارب على شبكة فيها أجهزة حقيقية للآخرين، وشبكة Host-Only تبقي كل شيء داخل جهازك المضيف."},
+  {q:"ما فائدة أخذ لقطة Snapshot قبل كل تجربة في المختبر؟", opts:["تسريع الجهاز الافتراضي","التراجع النظيف إلى حالة سليمة معروفة بعد التجربة","مشاركة الجهاز مع الأصدقاء","توفير مساحة القرص"], a:1, ex:"اللقطة نقطة عودة آمنة: جرّب، تعلّم، ثم ارجع لنظام نظيف — مع توثيق بنية مختبرك وأدوار كل جهاز فيه."},
+  {q:"ما أشهر وظيفة أولى (باب دخول) للمبتدئين في الأمن السيبراني؟", opts:["باحث ثغرات صفرية","محلّل مركز عمليات أمنية SOC Analyst","مدير أمن معلومات CISO","مختبر اختراق رئيسي"], a:1, ex:"محلّل SOC يراقب التنبيهات ويحقق أولياً في الحوادث — وهو الباب الأشهر، وتقوّيه أساسيات قوية ومشاريع مختبر موثقة."},
+  {q:"أي شهادة تُعدّ نقطة بداية معروفة للأساسيات العامة؟", opts:["CompTIA Security+","OSCP مباشرة دون أساسيات","شهادة قيادة","لا توجد شهادات بداية"], a:1, ex:"Security+ للأساسيات العامة، ثم CEH للجانب الهجومي الأخلاقي، وCCNA تقوّي جانب الشبكات في أي مسار — لكن الشهادة تفتح المقابلة والمشاريع الموثقة تجتازها."},
+  {q:"ما مكوّنات مشروع التخرّج المقترح في هذا الكتاب؟", opts:["شراء أجهزة غالية فقط","تدقيق شبكتك المنزلية ومختبرك: جرد بـ Nmap، فحص بورتات، تحليل Wireshark، مراجعة إعدادات وكلمات مرور، ثم تقرير بالتوصيات وما نُفّذ منها","حفظ تعريفات المصطلحات","مشاهدة فيديوهات فقط"], a:1, ex:"المشروع يجمع كل الفصول في عمل واحد موثّق من أربعة أسابيع: جرد، فحص وتحليل، إصلاح، وتقرير نهائي — وهو أول عمل حقيقي في ملفك المهني."},
+  {q:"ما هو Metasploitable ولماذا يُستعمل في المختبر؟", opts:["راوتر منزلي سريع","نظام افتراضي ضعيف عمداً ومصمم للتدريب الآمن على اكتشاف الثغرات داخل مختبرك المعزول","برنامج مكافحة فيروسات","توزيعة للاستعمال اليومي"], a:1, ex:"الأهداف التدريبية متعمدة الضعف (مثل Metasploitable) هي أهدافك الشرعية للتجربة — داخل المختبر المعزول فقط، كما هو حال Kali كجهاز تدريب مقابل لها."}
+ ]}
+];
+
+var TOOLS = [
+ {n:"Nmap", c:"فحص الشبكات", d:"اكتشاف الأجهزة والبورتات والخدمات على شبكتك. أداة الجرد والفحص الأولى.", lvl:"مبتدئ"},
+ {n:"Wireshark", c:"تحليل الحركة", d:"التقاط حزم الشبكة وقراءتها حزمةً حزمة لفهم الاتصالات وتشخيص المشاكل.", lvl:"مبتدئ"},
+ {n:"tcpdump", c:"تحليل الحركة", d:"التقاط الحزم من الطرفية مباشرة — رفيق Wireshark على الخوادم وTermux.", lvl:"متوسط"},
+ {n:"Kali Linux", c:"نظام تشغيل", d:"توزيعة لينكس بأدوات أمن مثبتة مسبقاً. مكانها الطبيعي: جهاز افتراضي في مختبرك.", lvl:"مبتدئ"},
+ {n:"VirtualBox", c:"مختبر افتراضي", d:"تشغيل أنظمة افتراضية معزولة على حاسوبك لبناء مختبرك الآمن مجاناً.", lvl:"مبتدئ"},
+ {n:"Termux", c:"بيئة تدريب", d:"طرفية لينكس على هاتف أندرويد: أوامر، سكربتات، وفحص شبكتك من جيبك.", lvl:"مبتدئ"},
+ {n:"Bettercap", c:"تحليل الشبكة", d:"إطار لمراقبة حركة شبكتك المحلية وتحليلها تعليمياً على شبكتك الخاصة.", lvl:"متقدم"},
+ {n:"Burp Suite", c:"أمن الويب", d:"اعتراض طلبات متصفحك وتحليلها لفهم كيف تتكلم تطبيقات الويب مع خوادمها.", lvl:"متوسط"},
+ {n:"John the Ripper", c:"تدقيق كلمات المرور", d:"اختبار قوة بصمات كلمات المرور في مختبرك لتتعلم لماذا تنكسر الكلمات الضعيفة.", lvl:"متوسط"},
+ {n:"OpenVAS / Nessus", c:"فحص الثغرات", d:"فحص تلقائي لأنظمتك بحثاً عن ثغرات معروفة وترتيبها حسب الخطورة.", lvl:"متوسط"},
+ {n:"Metasploit", c:"إطار اختبار", d:"إطار اختبار اختراق احترافي يُستعمل داخل المختبر المعزول على أهداف تدريبية فقط.", lvl:"متقدم"},
+ {n:"Python", c:"برمجة", d:"لغة المحترفين الأولى للأتمتة وكتابة أدوات الفحص والتحليل الخاصة بك.", lvl:"مبتدئ"}
+];
+
+var GLOSSARY = [
+ {t:"عنوان IP", en:"IP Address", d:"عنوان منطقي يميّز جهازاً داخل شبكة، مثل 192.168.1.5 داخل منزلك."},
+ {t:"عنوان MAC", en:"MAC Address", d:"معرّف فيزيائي ثابت لكرت الشبكة، يعمل داخل الشبكة المحلية."},
+ {t:"البورت", en:"Port", d:"رقم «باب» على الجهاز يميّز الخدمات: 443 للويب المشفر، 22 لـ SSH."},
+ {t:"DNS", en:"Domain Name System", d:"نظام يترجم أسماء المواقع المقروءة إلى عناوين IP."},
+ {t:"DHCP", en:"Dynamic Host Configuration", d:"خدمة الراوتر التي توزّع عناوين IP تلقائياً على أجهزتك."},
+ {t:"الحزمة", en:"Packet", d:"وحدة البيانات الصغيرة التي تنتقل عبر الشبكة ثم تُجمّع عند الوصول."},
+ {t:"البروتوكول", en:"Protocol", d:"قواعد متفق عليها تحكم كيف تتبادل الأجهزة البيانات."},
+ {t:"التشفير", en:"Encryption", d:"تحويل البيانات لشكل غير مقروء لا يُفكّ إلا بمفتاح صحيح."},
+ {t:"الهاش", en:"Hash", d:"بصمة رقمية أحادية الاتجاه تُحسب من البيانات ولا يمكن عكسها."},
+ {t:"الثغرة", en:"Vulnerability", d:"نقطة ضعف في نظام أو برنامج قد يستغلها مهاجم."},
+ {t:"التهديد", en:"Threat", d:"مصدر ضرر محتمل: مهاجم، برمجية خبيثة، أو خطأ بشري."},
+ {t:"برمجية خبيثة", en:"Malware", d:"اسم جامع للفيروسات والديدان وأحصنة طروادة وبرامج الفدية."},
+ {t:"التصيّد", en:"Phishing", d:"خداع الضحية برسائل أو صفحات مزيّفة لسرقة بيانات دخولها."},
+ {t:"برنامج فدية", en:"Ransomware", d:"برمجية تشفّر ملفات الضحية وتطلب مالاً مقابل فكّها."},
+ {t:"الجدار الناري", en:"Firewall", d:"نظام يسمح بحركة الشبكة أو يمنعها حسب قواعد محددة."},
+ {t:"VPN", en:"Virtual Private Network", d:"نفق مشفر بين جهازك وخادم وسيط يحمي حركتك على الشبكات العامة."},
+ {t:"التحقق بخطوتين", en:"2FA", d:"طبقة دخول ثانية (رمز أو تطبيق) إضافة إلى كلمة المرور."},
+ {t:"CVE", en:"Common Vulnerabilities and Exposures", d:"سجلّ عالمي يعطي كل ثغرة مشهورة رقماً ووصفاً موحّداً."},
+ {t:"مركز العمليات الأمنية", en:"SOC", d:"فريق يراقب تنبيهات الأنظمة الأمنية ويرد على الحوادث."},
+ {t:"اختبار الاختراق", en:"Penetration Testing", d:"محاكاة هجوم بإذن رسمي لاكتشاف الثغرات وكتابة تقرير إصلاحها."}
+];
+
+var PLAN = [
+ {w:"الأسبوع 1", t:"الفصل التمهيدي", d:"الدروس 1–3: مفهوم الأمن السيبراني، الحاسوب والإنترنت، الملفات والأنظمة."},
+ {w:"الأسبوعان 2–3", t:"فصل الشبكات", d:"الدروس 4–6: عناوين IP وMAC، بروتوكولات TCP/IP، الراوتر والكابلات — مع فحص شبكة منزلك."},
+ {w:"الأسبوعان 4–5", t:"فصل لينكس", d:"الدروس 7–9: التوزيعات، الأوامر الأساسية، أوامر الشبكات — تدريب يومي قصير في Termux."},
+ {w:"الأسبوعان 6–7", t:"فصل المفاهيم", d:"الدروس 10–12: مثلث CIA، التشفير والهاش، البرمجيات الخبيثة والتصيّد — وتأمين حساب بريدك."},
+ {w:"الأسبوعان 8–9", t:"فصل الدفاع", d:"الدروس 13–15: الجدران النارية، تأمين الهاتف والحسابات، وأول لقطة Wireshark من شبكتك."},
+ {w:"الأسبوعان 10–11", t:"فصل الاختراق الأخلاقي", d:"الدروس 16–18: المنهجية القانونية، فحص Nmap لشبكتك، وكتابة أول تقرير ثغرات."},
+ {w:"الأسبوع 12", t:"فصل الاحتراف والمشروع", d:"الدروس 19–21: بناء المختبر المعزول، اختيار مسارك، وتنفيذ مشروع التخرّج وكتابة تقريره."},
+ {w:"بعد الأسبوع 12", t:"التعمّق", d:"أعد الفصول بعمق أكبر في مسارك المختار، وابدأ التحضير لأول شهادة (مثل Security+)."}
+];
+
+var CAREERS = [
+ {n:"محلّل مركز عمليات أمنية — SOC Analyst", d:"مراقبة التنبيهات الأمنية والتحقيق الأولي في الحوادث. أشهر وظيفة أولى في المجال.", tags:["باب الدخول الأشهر","Security+","تحليل سجلات"]},
+ {n:"مختبِر اختراق — Penetration Tester", d:"اختبار أنظمة الشركات بإذن وعقود رسمية، وكتابة تقارير الثغرات والإصلاحات.", tags:["CEH","تقارير احترافية","مختبر قوي"]},
+ {n:"مهندس أمن شبكات", d:"بناء الدفاعات: جدران نارية، تقسيم شبكات، VPN، ومراقبة الحركة.", tags:["CCNA","شبكات عميقة","Firewalls"]},
+ {n:"مستجيب للحوادث وباحث أمني", d:"التحقيق في الاختراقات الحقيقية وتحليل البرمجيات الخبيثة والأدلة الرقمية.", tags:["خبرة متقدمة","تحليل جنائي","Wireshark"]}
+];
+
+/* ==================== RENDER: ROADMAP ==================== */
+var ICONS = {
+ net:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.5 5.8 16.8M12 7.5l6.2 9.3M7.4 19h9.2"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>',
+ term:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>'
+};
+var TOOL_ICONS = [ICONS.net, ICONS.shield, ICONS.term, ICONS.tool];
+
+(function renderRoad(){
+  var html = "";
+  LEVELS.forEach(function(lv){
+    var count = LESSONS.filter(function(l){return l.lvl===lv.id;}).length;
+    html += '<div class="road-step"><div class="road-card">'
+      + '<h3>' + lv.name + '</h3><p>' + lv.goal + '</p>'
+      + '<div class="road-meta"><span class="chip level">' + count + ' دروس</span>'
+      + '<span class="chip">' + lv.weeks + '</span><span class="chip">' + lv.hours + '</span></div>'
+      + '</div></div>';
+  });
+  document.getElementById("roadList").innerHTML = html;
+})();
+
+/* ==================== RENDER: LESSONS ==================== */
+var doneSet = {};
+var currentFilter = -1;
+
+(function renderFilters(){
+  var html = '<button type="button" data-f="-1" class="active">كل الفصول</button>';
+  LEVELS.forEach(function(lv){
+    html += '<button type="button" data-f="' + lv.id + '">' + lv.name + '</button>';
+  });
+  var box = document.getElementById("levelFilters");
+  box.innerHTML = html;
+  box.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    currentFilter = parseInt(b.getAttribute("data-f"),10);
+    box.querySelectorAll("button").forEach(function(x){x.classList.toggle("active", x===b);});
+    renderLessons();
+  });
+})();
+
+function esc(s){ return s; }
+
+function renderLessons(){
+  var html = "", n = 0;
+  LESSONS.forEach(function(l, idx){
+    if(currentFilter !== -1 && l.lvl !== currentFilter) return;
+    n++;
+    var done = !!doneSet[idx];
+    html += '<article class="lesson' + (done?' done':'') + '" data-idx="' + idx + '">'
+      + '<button type="button" class="lesson-head" aria-expanded="false">'
+      + '<span class="lesson-num">' + (idx+1) + '</span>'
+      + '<span><h3>' + l.t + '</h3><span class="sub">' + LEVELS[l.lvl].name + ' · ' + l.time + (done ? ' · <b style="color:var(--accent)">أُنهي ✓</b>' : '') + '</span></span>'
+      + '<span class="chev">▾</span></button>'
+      + '<div class="lesson-body">'
+      + '<h4>الشرح</h4><p>' + l.body + '</p>'
+      + '<h4>النقاط الأساسية</h4><ul>'
+      + l.points.map(function(p){return '<li>' + p + '</li>';}).join("")
+      + '</ul>'
+      + (l.cmd ? '<h4>أوامر للتجربة</h4><pre class="cmd">' + l.cmd + '</pre>' : '')
+      + '<div class="lab-box"><b>تمرين عملي آمن:</b><p>' + l.lab + '</p></div>'
+      + '<button type="button" class="done-btn">' + (done ? 'أنهيت هذا الدرس ✓ — اضغط للتراجع' : 'أنهيت هذا الدرس') + '</button>'
+      + '</div></article>';
+  });
+  if(!n) html = '<p style="color:var(--ink2)">لا توجد دروس في هذا الفصل.</p>';
+  document.getElementById("lessonList").innerHTML = html;
+}
+renderLessons();
+
+document.getElementById("lessonList").addEventListener("click", function(e){
+  var head = e.target.closest(".lesson-head");
+  var doneBtn = e.target.closest(".done-btn");
+  var art = e.target.closest(".lesson");
+  if(doneBtn && art){
+    var idx = parseInt(art.getAttribute("data-idx"),10);
+    doneSet[idx] = !doneSet[idx];
+    var wasOpen = art.classList.contains("open");
+    renderLessons();
+    var again = document.querySelector('.lesson[data-idx="' + idx + '"]');
+    if(again && wasOpen){ again.classList.add("open"); again.querySelector(".lesson-head").setAttribute("aria-expanded","true"); }
+    updateProgress();
+    return;
+  }
+  if(head && art){
+    var open = art.classList.toggle("open");
+    head.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+});
+
+function updateProgress(){
+  var total = LESSONS.length;
+  var done = Object.keys(doneSet).filter(function(k){return doneSet[k];}).length;
+  var pct = Math.round(done/total*100);
+  document.getElementById("ringNum").textContent = pct + "%";
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("ringFg").style.strokeDashoffset = (226.2 * (1 - pct/100)).toFixed(1);
+  var txt;
+  if(done === 0) txt = "لم تُنهِ أي درس بعد — افتح الدرس الأول وابدأ. كل درس تنهيه اضغط زر «أنهيت هذا الدرس» داخله.";
+  else if(done < total) txt = "أنهيت " + done + " من " + total + " درساً. واصل بالترتيب — الدرس التالي يبني على ما تعلمته.";
+  else txt = "أنهيت كل الدروس الـ" + total + "! نفّذ مشروع التخرّج في الدرس الأخير، ثم أعد الاختبار بالأسفل حتى تتقنه.";
+  document.getElementById("progressText").textContent = txt;
+}
+
+/* ==================== RENDER: QUIZ ==================== */
+var answers = {};
+(function renderQuiz(){
+  var html = "";
+  QUIZ.forEach(function(item, qi){
+    html += '<div class="quiz-q" data-q="' + qi + '"><h3>' + (qi+1) + '. ' + item.q + '</h3><div class="opts">'
+      + item.opts.map(function(o, oi){ return '<button type="button" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join("")
+      + '</div><div class="explain" id="ex-' + qi + '"></div></div>';
+  });
+  document.getElementById("quizList").innerHTML = html;
+})();
+
+document.getElementById("quizList").addEventListener("click", function(e){
+  var b = e.target.closest(".opts button"); if(!b) return;
+  var q = b.getAttribute("data-q"), o = parseInt(b.getAttribute("data-o"),10);
+  answers[q] = o;
+  b.parentElement.querySelectorAll("button").forEach(function(x){x.classList.toggle("sel", x===b);});
+});
+
+document.getElementById("gradeBtn").addEventListener("click", function(){
+  var score = 0, answered = 0;
+  QUIZ.forEach(function(item, qi){
+    var ex = document.getElementById("ex-" + qi);
+    var btns = document.querySelectorAll('.opts button[data-q="' + qi + '"]');
+    btns.forEach(function(b){
+      var oi = parseInt(b.getAttribute("data-o"),10);
+      b.classList.remove("right","wrong");
+      if(oi === item.a) b.classList.add("right");
+      if(answers[qi] === oi && oi !== item.a) b.classList.add("wrong");
+    });
+    if(answers[qi] !== undefined){ answered++; if(answers[qi] === item.a) score++; }
+    ex.textContent = (answers[qi] === item.a ? "إجابة صحيحة. " : "الإجابة الصحيحة مظللة بالأخضر. ") + item.ex;
+    ex.classList.add("show");
+  });
+  var st = document.getElementById("scoreText");
+  if(answered < QUIZ.length) st.textContent = "نتيجتك: " + score + " من " + QUIZ.length + " — لاحظ أنك لم تُجب عن كل الأسئلة بعد.";
+  else if(score === QUIZ.length) st.textContent = "نتيجتك: " + score + " من " + QUIZ.length + " — علامة كاملة، أحسنت!";
+  else if(score >= 7) st.textContent = "نتيجتك: " + score + " من " + QUIZ.length + " — جيد جداً، راجع شروح الأسئلة الخاطئة.";
+  else st.textContent = "نتيجتك: " + score + " من " + QUIZ.length + " — أعد قراءة الدروس المرتبطة بالأسئلة الخاطئة ثم حاول مجدداً.";
+});
+
+document.getElementById("resetQuizBtn").addEventListener("click", function(){
+  answers = {};
+  document.querySelectorAll(".opts button").forEach(function(b){b.classList.remove("sel","right","wrong");});
+  document.querySelectorAll(".explain").forEach(function(x){x.classList.remove("show"); x.textContent="";});
+  document.getElementById("scoreText").textContent = "";
+});
+
+/* ==================== RENDER: CHAPTER QUIZZES ==================== */
+var chAnswers = {};
+(function renderChapterQuizzes(){
+  var html = "";
+  CHAPTER_QUIZZES.forEach(function(ch){
+    var lv = LEVELS[ch.lvl];
+    var lessonTitles = LESSONS.filter(function(l){return l.lvl===ch.lvl;}).map(function(l){return l.t;}).join(" · ");
+    html += '<div class="ch-quiz" data-ch="' + ch.lvl + '">'
+      + '<div class="ch-quiz-head"><span class="lesson-num">' + (ch.lvl+1) + '</span>'
+      + '<span><h3>اختبار ' + lv.name + '</h3><p>يغطي الدروس: ' + lessonTitles + '</p></span>'
+      + '<span class="ch-badge">' + ch.qs.length + ' أسئلة</span></div>';
+    ch.qs.forEach(function(item, qi){
+      html += '<div class="quiz-q"><h3>' + (qi+1) + '. ' + item.q + '</h3><div class="opts">'
+        + item.opts.map(function(o, oi){ return '<button type="button" data-ch="' + ch.lvl + '" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join("")
+        + '</div><div class="explain" id="chex-' + ch.lvl + '-' + qi + '"></div></div>';
+    });
+    html += '<div class="quiz-foot"><button class="btn btn-primary" type="button" data-grade-ch="' + ch.lvl + '">صحّح اختبار هذا الفصل</button>'
+      + '<button class="btn btn-ghost" type="button" data-reset-ch="' + ch.lvl + '">إعادة اختبار هذا الفصل</button>'
+      + '<span class="score" id="chscore-' + ch.lvl + '" aria-live="polite"></span></div></div>';
+  });
+  document.getElementById("chapterQuizList").innerHTML = html;
+})();
+
+document.getElementById("chapterQuizList").addEventListener("click", function(e){
+  var ob = e.target.closest(".opts button");
+  if(ob){
+    var ch = ob.getAttribute("data-ch"), q = ob.getAttribute("data-q"), o = parseInt(ob.getAttribute("data-o"),10);
+    if(!chAnswers[ch]) chAnswers[ch] = {};
+    chAnswers[ch][q] = o;
+    ob.parentElement.querySelectorAll("button").forEach(function(x){x.classList.toggle("sel", x===ob);});
+    return;
+  }
+  var gb = e.target.closest("[data-grade-ch]");
+  if(gb){
+    var lvl = parseInt(gb.getAttribute("data-grade-ch"),10);
+    var chq = CHAPTER_QUIZZES.filter(function(c){return c.lvl===lvl;})[0];
+    var ans = chAnswers[lvl] || {};
+    var score = 0, answered = 0;
+    chq.qs.forEach(function(item, qi){
+      var ex = document.getElementById("chex-" + lvl + "-" + qi);
+      document.querySelectorAll('.opts button[data-ch="' + lvl + '"][data-q="' + qi + '"]').forEach(function(b){
+        var oi = parseInt(b.getAttribute("data-o"),10);
+        b.classList.remove("right","wrong");
+        if(oi === item.a) b.classList.add("right");
+        if(ans[qi] === oi && oi !== item.a) b.classList.add("wrong");
+      });
+      if(ans[qi] !== undefined){ answered++; if(ans[qi] === item.a) score++; }
+      ex.textContent = (ans[qi] === item.a ? "إجابة صحيحة. " : "الإجابة الصحيحة مظللة. ") + item.ex;
+      ex.classList.add("show");
+    });
+    var st = document.getElementById("chscore-" + lvl);
+    var total = chq.qs.length;
+    if(answered < total) st.textContent = "نتيجة هذا الفصل: " + score + " من " + total + " — لم تُجب عن كل الأسئلة بعد.";
+    else if(score === total) st.textContent = "نتيجة هذا الفصل: " + score + " من " + total + " — علامة كاملة، أتقنت هذا الفصل!";
+    else if(score >= total - 1) st.textContent = "نتيجة هذا الفصل: " + score + " من " + total + " — قريب جداً من الإتقان، راجع شرح السؤال الخاطئ.";
+    else if(score >= Math.ceil(total/2)) st.textContent = "نتيجة هذا الفصل: " + score + " من " + total + " — جيد، راجع شروح الأخطاء وأعد المحاولة.";
+    else st.textContent = "نتيجة هذا الفصل: " + score + " من " + total + " — أعد قراءة دروس هذا الفصل ثم أعد الاختبار.";
+    return;
+  }
+  var rb = e.target.closest("[data-reset-ch]");
+  if(rb){
+    var lvl2 = parseInt(rb.getAttribute("data-reset-ch"),10);
+    chAnswers[lvl2] = {};
+    document.querySelectorAll('.opts button[data-ch="' + lvl2 + '"]').forEach(function(b){b.classList.remove("sel","right","wrong");});
+    CHAPTER_QUIZZES.filter(function(c){return c.lvl===lvl2;})[0].qs.forEach(function(item, qi){
+      var ex = document.getElementById("chex-" + lvl2 + "-" + qi);
+      ex.classList.remove("show"); ex.textContent = "";
+    });
+    document.getElementById("chscore-" + lvl2).textContent = "";
+  }
+});
+
+/* ==================== RENDER: TOOLS ==================== */
+(function renderTools(){
+  document.getElementById("toolGrid").innerHTML = TOOLS.map(function(t, i){
+    return '<div class="card"><h3><span class="tool-ic">' + TOOL_ICONS[i % TOOL_ICONS.length] + '</span>' + t.n + '</h3>'
+      + '<p>' + t.d + '</p><div class="tags"><span class="chip">' + t.c + '</span><span class="chip">مستوى: ' + t.lvl + '</span></div></div>';
+  }).join("");
+})();
+
+/* ==================== RENDER: GLOSSARY ==================== */
+function renderGloss(filter){
+  var f = (filter || "").trim().toLowerCase();
+  var items = GLOSSARY.filter(function(g){
+    return !f || g.t.toLowerCase().indexOf(f) > -1 || g.en.toLowerCase().indexOf(f) > -1 || g.d.toLowerCase().indexOf(f) > -1;
+  });
+  document.getElementById("glossGrid").innerHTML = items.map(function(g){
+    return '<div class="card"><h3>' + g.t + '</h3><div class="en">' + g.en + '</div><p>' + g.d + '</p></div>';
+  }).join("");
+  document.getElementById("glossEmpty").classList.toggle("hidden", items.length > 0);
+}
+renderGloss("");
+document.getElementById("glossSearch").addEventListener("input", function(e){ renderGloss(e.target.value); });
+
+/* ==================== RENDER: PLAN & CAREERS ==================== */
+document.getElementById("planList").innerHTML = PLAN.map(function(p){
+  return '<div class="plan-row"><span class="wk">' + p.w + '</span><p><b>' + p.t + ':</b> ' + p.d + '</p></div>';
+}).join("");
+
+document.getElementById("careerGrid").innerHTML = CAREERS.map(function(c){
+  return '<div class="card"><h3>' + c.n + '</h3><p>' + c.d + '</p><div class="tags">'
+    + c.tags.map(function(t){return '<span class="chip">' + t + '</span>';}).join("") + '</div></div>';
+}).join("");
+</script>
+</body>
+</html>
