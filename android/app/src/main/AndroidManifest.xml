@@ -4,7 +4,7 @@
         android:label="Cyber-security"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- Google AdMob: معرّف اختبار رسمي من Google (يُستبدل بمعرّف عبدو الحقيقي لاحقاً) -->
+        <!-- Google AdMob: معرّف تطبيق عبدو الحقيقي -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-5448567149636800~1174525336"/>

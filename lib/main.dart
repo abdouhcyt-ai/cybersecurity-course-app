@@ -15,15 +15,24 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'social_auth.dart';
 
-/// معرّفات AdMob الاختبارية الرسمية من Google.
-/// عبدو سينشئ حساب AdMob الخاص به لاحقاً ويعطينا معرّفاته الحقيقية.
-/// الوحدة الاختبارية تعرض إعلانات تجريبية فقط ولا تحقق أي ربح.
+/// معرّف وحدة إعلان البانر في AdMob (حساب عبدو الحقيقي).
 const String _adMobBannerAdUnitId =
     'ca-app-pub-5448567149636800/3243506668';
 
+/// هل نجحت تهيئة AdMob؟ تبقى false عند أي فشل، فيعمل التطبيق
+/// طبيعياً بدون إعلانات ولا يخرج أبداً.
+bool _adsInitialized = false;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await MobileAds.instance.initialize();
+  // تهيئة AdMob محمية بالكامل: أي فشل (مثلاً غياب خدمات Google
+  // أو مشكلة في الإعداد) يعني ببساطة "لا إعلانات"، ولا يمنع تشغيل التطبيق.
+  try {
+    await MobileAds.instance.initialize();
+    _adsInitialized = true;
+  } catch (_) {
+    _adsInitialized = false;
+  }
   final prefs = await SharedPreferences.getInstance();
   final loggedIn = prefs.getBool('logged_in') ?? false;
   runApp(CourseApp(loggedIn: loggedIn));
@@ -696,39 +705,57 @@ class _CourseScreenState extends State<CourseScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadFlutterAsset('assets/course.html');
-    _loadBannerAd();
+    // تحميل البانر بعد الإطار الأول، وفقط إذا نجحت تهيئة AdMob.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadBannerAd());
   }
 
-  /// تحميل إعلان البانر أسفل شاشة الدورة.
-  /// الفشل (مثل غياب الشبكة أو بيئة الاختبار) لا يعطّل التطبيق:
-  /// تبقى المساحة محجوزة فارغة.
+  /// تحميل إعلان البانر أسفل شاشة الدورة، دفاعي بالكامل:
+  /// لا يُنشأ الإعلان إطلاقاً إذا فشلت تهيئة AdMob، وأي خطأ في
+  /// الإنشاء أو التحميل يُتجاهل بهدوء وتبقى المساحة فارغة.
   void _loadBannerAd() {
-    final ad = BannerAd(
-      adUnitId: _adMobBannerAdUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) return;
-          setState(() {
-            _bannerAd = ad as BannerAd;
-            _bannerLoaded = true;
-          });
-        },
-        onAdFailedToLoad: (ad, error) {
-          ad.dispose();
-        },
-      ),
-    );
-    _bannerAd = ad;
-    // تجاهل أخطاء التحميل غير المتزامنة (مثلاً في اختبارات الواجهة
-    // حيث لا توجد قناة منصة حقيقية).
-    unawaited(ad.load().catchError((_) {}));
+    if (!_adsInitialized || !mounted) return;
+    try {
+      final ad = BannerAd(
+        adUnitId: _adMobBannerAdUnitId,
+        size: AdSize.banner,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (ad) {
+            if (!mounted) return;
+            setState(() {
+              _bannerAd = ad as BannerAd;
+              _bannerLoaded = true;
+            });
+          },
+          onAdFailedToLoad: (ad, error) {
+            try {
+              ad.dispose();
+            } catch (_) {}
+            if (identical(ad, _bannerAd)) {
+              _bannerAd = null;
+              _bannerLoaded = false;
+            }
+          },
+        ),
+      );
+      _bannerAd = ad;
+      // تجاهل أخطاء التحميل غير المتزامنة (مثلاً في اختبارات الواجهة
+      // حيث لا توجد قناة منصة حقيقية).
+      unawaited(ad.load().catchError((_) {}));
+    } catch (_) {
+      // أي فشل في إنشاء الإعلان: التطبيق يكمل بدون إعلانات.
+    }
   }
 
   @override
   void dispose() {
-    _bannerAd?.dispose();
+    try {
+      _bannerAd?.dispose();
+    } catch (_) {
+      // تجاهل أخطاء التخلص (مثلاً إعلان مُتخلَّص منه مسبقاً).
+    } finally {
+      _bannerAd = null;
+    }
     super.dispose();
   }
 
