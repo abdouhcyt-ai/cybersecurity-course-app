@@ -66,6 +66,8 @@ flutter:
 
   assets:
     - assets/course.html
+    - assets/google_g.png
+    - assets/github_mark_white.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

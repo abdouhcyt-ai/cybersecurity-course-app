@@ -58,6 +58,92 @@ const String termsText = '''
 بإنشائك حساباً فأنت توافق على هذه الشروط.
 ''';
 
+/// ألوان شاشتي الدخول وإنشاء الحساب (داكنة واحترافية).
+const Color _authSurface = Color(0xFF111827);
+const Color _authBorder = Color(0xFF2A3342);
+const Color _authText = Color(0xFFF3F4F6);
+const Color _authMuted = Color(0xFF9CA3AF);
+const Color _authCyan = Color(0xFF22D3EE);
+const Color _authTeal = Color(0xFF14B8A6);
+
+/// تدرج خلفية شاشات الدخول: أسود مع لمسة زرقاء داكنة خفيفة في الأعلى.
+const LinearGradient _authBackgroundGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF0A1622), Color(0xFF05070A), Color(0xFF05070A)],
+);
+
+/// تدرج زر الدخول الرئيسي: تركوازي إلى سماوي، مع ظل خفيف.
+const LinearGradient _authButtonGradient = LinearGradient(
+  colors: [Color(0xFF0D9488), Color(0xFF06B6D4)],
+);
+
+/// زر رئيسي بتدرج وظل خفيف لشاشتي الدخول وإنشاء الحساب.
+/// مبني على FilledButton حتى تبقى اختبارات الواجهة تعمل.
+class _GradientButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final String label;
+
+  const _GradientButton({required this.onPressed, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: _authButtonGradient,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: _authTeal.withValues(alpha: 0.35),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          textStyle: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+/// تنسيق حقول الإدخال في شاشتي الدخول وإنشاء الحساب:
+/// داكنة بحدود ناعمة وتأثير تركيز سماوي.
+InputDecoration authInputDecoration({
+  required String label,
+  required IconData icon,
+}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: _authMuted),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _authBorder),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _authCyan, width: 2),
+    ),
+    prefixIcon: Icon(icon, color: _authTeal),
+    filled: true,
+    fillColor: _authSurface,
+  );
+}
+
 /// شاشة تسجيل الدخول: البريد الإلكتروني وكلمة السر المحفوظان.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -183,129 +269,193 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('تعلم الأمن السيبراني'),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 32),
-            const Icon(Icons.shield_outlined, size: 72, color: Colors.teal),
-            const SizedBox(height: 16),
-            const Text(
-              'تسجيل الدخول',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'سجّل دخولك للوصول إلى الدورة',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 32),
-            TextField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'البريد الإلكتروني',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'كلمة السر',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
-              ),
-            ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _login,
-              child: const Text(
-                'تسجيل الدخول',
-                style: TextStyle(fontSize: 18),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const CreateAccountScreen(),
+    return Container(
+      decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: _authText,
+          title: const Text('تعلم الأمن السيبراني'),
+          centerTitle: true,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 24),
+              // شعار الدرع بحجم بارز مع توهج سماوي خافت حوله.
+              Center(
+                child: Container(
+                  width: 128,
+                  height: 128,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        _authCyan.withValues(alpha: 0.28),
+                        _authCyan.withValues(alpha: 0.05),
+                        Colors.transparent,
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _authCyan.withValues(alpha: 0.25),
+                        blurRadius: 48,
+                        spreadRadius: 8,
+                      ),
+                    ],
                   ),
-                );
-              },
-              child: const Text('ليس لديك حساب؟ إنشاء حساب'),
-            ),
-            const SizedBox(height: 8),
-            const Row(
-              children: [
-                Expanded(child: Divider()),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'أو تابع باستخدام',
-                    style: TextStyle(color: Colors.grey),
+                  child: const Icon(
+                    Icons.shield_outlined,
+                    size: 88,
+                    color: _authCyan,
                   ),
                 ),
-                Expanded(child: Divider()),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'تسجيل الدخول',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: _authText,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'سجّل دخولك للوصول إلى الدورة',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: _authMuted, fontSize: 15),
+              ),
+              const SizedBox(height: 32),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'البريد الإلكتروني',
+                  icon: Icons.email,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwordController,
+                obscureText: true,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'كلمة السر',
+                  icon: Icons.lock,
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ],
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed:
-                  _socialBusy == null ? _signInWithGoogle : null,
-              icon: _socialBusy == 'google'
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.account_circle),
-              label: const Text(
-                'المتابعة بحساب Google',
-                style: TextStyle(fontSize: 16),
+              const SizedBox(height: 28),
+              _GradientButton(onPressed: _login, label: 'تسجيل الدخول'),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CreateAccountScreen(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'ليس لديك حساب؟ إنشاء حساب',
+                  style: TextStyle(color: _authCyan),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _socialBusy == null ? _signInWithGitHub : null,
-              icon: _socialBusy == 'github'
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.code),
-              label: const Text(
-                'المتابعة بحساب GitHub',
-                style: TextStyle(fontSize: 16),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: Colors.grey.shade800)),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      'أو تابع باستخدام',
+                      style: TextStyle(color: _authMuted),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade800)),
+                ],
               ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'حسابك محفوظ على جهازك فقط، ولا يُرسل إلى أي مكان.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-          ],
+              const SizedBox(height: 20),
+              // زر Google بلونه الرسمي: خلفية بيضاء ونص داكن وشعار G.
+              OutlinedButton.icon(
+                onPressed: _socialBusy == null ? _signInWithGoogle : null,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF1F1F1F),
+                  side: BorderSide.none,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: _socialBusy == 'google'
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Image.asset(
+                        'assets/google_g.png',
+                        width: 24,
+                        height: 24,
+                      ),
+                label: const Text(
+                  'المتابعة بحساب Google',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // زر GitHub بلونه الرسمي: بطاقة داكنة ونص أبيض وشعار أبيض.
+              OutlinedButton.icon(
+                onPressed: _socialBusy == null ? _signInWithGitHub : null,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFF24292F),
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFF3A444E)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: _socialBusy == 'github'
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Image.asset(
+                        'assets/github_mark_white.png',
+                        width: 24,
+                        height: 24,
+                      ),
+                label: const Text(
+                  'المتابعة بحساب GitHub',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'حسابك محفوظ على جهازك فقط، ولا يُرسل إلى أي مكان.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: _authMuted, fontSize: 12),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
@@ -333,8 +483,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('الشروط والأحكام'),
-        content: const SingleChildScrollView(child: Text(termsText)),
+        backgroundColor: _authSurface,
+        title: const Text(
+          'الشروط والأحكام',
+          style: TextStyle(color: _authText),
+        ),
+        content: const SingleChildScrollView(
+          child: Text(termsText, style: TextStyle(color: _authText)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -394,99 +550,109 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('إنشاء حساب'),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'الاسم',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'البريد الإلكتروني',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'كلمة السر',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _confirmController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'تأكيد كلمة السر',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock_outline),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Checkbox(
-                  value: _agreedToTerms,
-                  onChanged: (value) {
-                    setState(() => _agreedToTerms = value ?? false);
-                  },
+    return Container(
+      decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: _authText,
+          title: const Text('إنشاء حساب'),
+          centerTitle: true,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nameController,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'الاسم',
+                  icon: Icons.person,
                 ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: _showTerms,
-                    child: const Text(
-                      'أوافق على الشروط والأحكام',
-                      style: TextStyle(
-                        color: Colors.teal,
-                        decoration: TextDecoration.underline,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'البريد الإلكتروني',
+                  icon: Icons.email,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwordController,
+                obscureText: true,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'كلمة السر',
+                  icon: Icons.lock,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _confirmController,
+                obscureText: true,
+                style: const TextStyle(color: _authText),
+                decoration: authInputDecoration(
+                  label: 'تأكيد كلمة السر',
+                  icon: Icons.lock_outline,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Checkbox(
+                    value: _agreedToTerms,
+                    activeColor: _authTeal,
+                    checkColor: Colors.white,
+                    side: const BorderSide(color: _authBorder, width: 2),
+                    onChanged: (value) {
+                      setState(() => _agreedToTerms = value ?? false);
+                    },
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: _showTerms,
+                      child: const Text(
+                        'أوافق على الشروط والأحكام',
+                        style: TextStyle(
+                          color: _authCyan,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),
+                ],
+              ),
+              TextButton(
+                onPressed: _showTerms,
+                child: const Text(
+                  'اقرأ الشروط والأحكام',
+                  style: TextStyle(color: _authCyan),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.redAccent),
                 ),
               ],
-            ),
-            TextButton(
-              onPressed: _showTerms,
-              child: const Text('اقرأ الشروط والأحكام'),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
+              const SizedBox(height: 28),
+              _GradientButton(
+                onPressed: _createAccount,
+                label: 'إنشاء الحساب',
               ),
+              const SizedBox(height: 16),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _createAccount,
-              child: const Text(
-                'إنشاء الحساب',
-                style: TextStyle(fontSize: 18),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -600,7 +766,11 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('الدخول بحساب GitHub'),
+      backgroundColor: _authSurface,
+      title: const Text(
+        'الدخول بحساب GitHub',
+        style: TextStyle(color: _authText),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -608,19 +778,28 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
             if (_code == null && _error == null) ...[
               const CircularProgressIndicator(),
               const SizedBox(height: 16),
-              const Text('جارٍ تجهيز رمز الدخول...'),
+              const Text(
+                'جارٍ تجهيز رمز الدخول...',
+                style: TextStyle(color: _authText),
+              ),
             ] else if (_code != null) ...[
               const Text(
                 'افتح في متصفحك:',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: _authText,
+                ),
               ),
               const SizedBox(height: 4),
               const SelectableText(
                 'github.com/login/device',
-                style: TextStyle(fontSize: 16, color: Colors.teal),
+                style: TextStyle(fontSize: 16, color: _authCyan),
               ),
               const SizedBox(height: 16),
-              const Text('وأدخل هذا الرمز:'),
+              const Text(
+                'وأدخل هذا الرمز:',
+                style: TextStyle(color: _authText),
+              ),
               const SizedBox(height: 8),
               SelectableText(
                 _code!.userCode,
@@ -628,6 +807,7 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
+                  color: _authText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -636,7 +816,7 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
                 const SizedBox(height: 12),
                 const Text(
                   'بانتظار تصريحك في GitHub...',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: _authMuted),
                 ),
               ],
             ],
@@ -645,7 +825,7 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
+                style: const TextStyle(color: Colors.redAccent),
               ),
             ],
           ],
@@ -654,7 +834,7 @@ class _GitHubDeviceDialogState extends State<GitHubDeviceDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: const Text('إلغاء', style: TextStyle(color: _authCyan)),
         ),
       ],
     );

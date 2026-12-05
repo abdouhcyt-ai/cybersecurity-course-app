@@ -204,7 +204,7 @@ void main() {
     expect(find.text('أو تابع باستخدام'), findsOneWidget);
   });
 
-  testWidgets('GitHub button without Client ID shows setup message', (
+  testWidgets('GitHub button opens the device-code dialog', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -212,11 +212,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('المتابعة بحساب GitHub'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('المتابعة بحساب GitHub'));
-    await tester.pumpAndSettle();
+    // لا نستخدم pumpAndSettle هنا لأن نافذة GitHub تعرض مؤشر
+    // تحميل متحركاً أثناء انتظار الشبكة.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('الدخول بحساب GitHub'), findsOneWidget);
 
-    expect(find.textContaining('غير مفعّل بعد'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(find.text('المتابعة بحساب GitHub'), findsOneWidget);
   });
   group('GitHub device flow parsing (no network)', () {
     test('parseGitHubDeviceCode reads user_code and intervals', () {
