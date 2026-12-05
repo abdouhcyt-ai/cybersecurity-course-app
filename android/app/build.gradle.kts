@@ -30,11 +30,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            // توقيع الإصدار بمفتاح ثابت: يُقرأ من متغيرات البيئة التي يوفّرها
+            // GitHub Actions من الـ secrets. إذا غابت (بناء محلي)، يبقى
+            // التكوين فارغاً ولا يُستخدم — انظر buildTypes أدناه.
+            storeFile = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // بمفتاح التوقيع الثابت عند توفّره (سحابة GitHub)، وإلا توقيع
+            // debug كما كان، حتى يبقى البناء المحلي يعمل.
+            signingConfig = if (System.getenv("ANDROID_KEYSTORE_PATH") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
