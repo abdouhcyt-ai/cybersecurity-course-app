@@ -6,6 +6,7 @@
 //   بدون خادم وبدون إنترنت.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -31,6 +32,12 @@ class CourseApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
+        // كل الأشرطة العلوية داكنة بلون التطبيق (لا شريط أبيض في أي شاشة).
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF05070A),
+          foregroundColor: Color(0xFFF3F4F6),
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+        ),
       ),
       home: Directionality(
         textDirection: TextDirection.rtl,
@@ -276,6 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: _authText,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
           title: const Text('تعلم الأمن السيبراني'),
           centerTitle: true,
         ),
@@ -557,6 +565,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: _authText,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
           title: const Text('إنشاء حساب'),
           centerTitle: true,
         ),
@@ -707,9 +716,13 @@ class _CourseScreenState extends State<CourseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
       appBar: AppBar(
         title: const Text('تعلم الأمن السيبراني'),
         centerTitle: true,
+        backgroundColor: const Color(0xFF05070A),
+        foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         actions: [
           IconButton(
             icon: const Icon(Icons.menu),
@@ -828,6 +841,7 @@ class _MenuPageState extends State<MenuPage> {
         centerTitle: true,
         backgroundColor: const Color(0xFF0A1622),
         foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: _authBackgroundGradient),
@@ -982,6 +996,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         centerTitle: true,
         backgroundColor: const Color(0xFF0A1622),
         foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: _authBackgroundGradient),
@@ -1076,6 +1091,7 @@ class SettingsScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: const Color(0xFF0A1622),
         foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: _authBackgroundGradient),
@@ -1174,6 +1190,7 @@ class _NotesScreenState extends State<NotesScreen> {
         centerTitle: true,
         backgroundColor: const Color(0xFF0A1622),
         foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: _authBackgroundGradient),
@@ -1246,6 +1263,7 @@ class SupportScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: const Color(0xFF0A1622),
         foregroundColor: _authText,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: _authBackgroundGradient),
