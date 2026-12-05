@@ -20,7 +20,7 @@ import 'package:http/http.dart' as http;
 /// راجع ملف GITHUB_SETUP_AR.md لخطوات التسجيل الكاملة.
 /// إذا بقي فارغاً، زر "المتابعة بحساب GitHub" يخبر المستخدم بذلك
 /// بدلاً من إرسال طلب فاشل.
-const String githubOAuthClientId = 'Ov23li1UxSMcgwgI0m5R';
+const String githubOAuthClientId = 'Ov23lilUxSMcgwgI0m5R';
 
 /// نتيجة طلب رمز الجهاز من GitHub.
 class GitHubDeviceCode {
