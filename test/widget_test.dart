@@ -1,8 +1,8 @@
-// Widget tests for the cybersecurity course app:
-// - the login screen appears first when not logged in
-// - creating an account logs in and opens the course
+// Widget tests for the cybersecurity course app with mandatory login:
+// - the login screen appears first when not logged in (email + password)
+// - creating an account validates input and requires accepting the terms
 // - a wrong password shows an error when an account exists
-// - a logged-in user goes straight to the course screen
+// - a logged-in user goes straight to the course
 //
 // WebView needs a platform implementation, which does not exist in the
 // test environment, so a minimal fake platform is registered first.
@@ -49,6 +49,26 @@ class FakeWebViewWidget extends PlatformWebViewWidget {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
+Future<void> openCreateAccount(WidgetTester tester) async {
+  await tester.tap(find.text('ليس لديك حساب؟ إنشاء حساب'));
+  await tester.pumpAndSettle();
+  expect(find.text('إنشاء حساب'), findsWidgets);
+}
+
+Future<void> fillCreateAccount(
+  WidgetTester tester, {
+  String name = 'عبدو',
+  String email = 'abdou@example.com',
+  String password = '123456',
+  String confirm = '123456',
+}) async {
+  final fields = find.byType(TextField);
+  await tester.enterText(fields.at(0), name);
+  await tester.enterText(fields.at(1), email);
+  await tester.enterText(fields.at(2), password);
+  await tester.enterText(fields.at(3), confirm);
+}
+
 void main() {
   setUp(() {
     WebViewPlatform.instance = FakeWebViewPlatform();
@@ -61,10 +81,10 @@ void main() {
     await tester.pumpWidget(const CourseApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('تعلم الأمن السيبراني'), findsWidgets);
-    expect(find.text('إنشاء حساب جديد'), findsOneWidget);
-    expect(find.text('الاسم'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsWidgets);
+    expect(find.text('البريد الإلكتروني'), findsOneWidget);
     expect(find.text('كلمة السر'), findsOneWidget);
+    expect(find.text('ليس لديك حساب؟ إنشاء حساب'), findsOneWidget);
   });
 
   testWidgets('Creating an account opens the course', (
@@ -73,13 +93,65 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const CourseApp());
     await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, 'عبدو');
-    await tester.enterText(find.byType(TextField).last, '1234');
-    await tester.tap(find.text('إنشاء حساب'));
+    await openCreateAccount(tester);
+    await fillCreateAccount(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.logout), findsOneWidget);
+  });
+
+  testWidgets('Account creation requires accepting the terms', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const CourseApp());
+    await tester.pumpAndSettle();
+    await openCreateAccount(tester);
+    await fillCreateAccount(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('يجب الموافقة على الشروط والأحكام أولاً'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.logout), findsNothing);
+  });
+
+  testWidgets('Account creation validates email and password', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const CourseApp());
+    await tester.pumpAndSettle();
+    await openCreateAccount(tester);
+
+    // Invalid email.
+    await fillCreateAccount(tester, email: 'not-an-email');
+    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
+    await tester.pumpAndSettle();
+    expect(find.text('البريد الإلكتروني بصيغة غير صحيحة'), findsOneWidget);
+
+    // Short password.
+    await fillCreateAccount(tester, password: '123', confirm: '123');
+    await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('كلمة السر يجب أن تكون 6 أحرف على الأقل'),
+      findsOneWidget,
+    );
+
+    // Mismatched confirmation.
+    await fillCreateAccount(tester, confirm: '654321');
+    await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('تأكيد كلمة السر لا يطابق كلمة السر'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Wrong password shows an error when an account exists', (
@@ -87,18 +159,21 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({
       'user_name': 'عبدو',
-      'user_password': '1234',
+      'user_email': 'abdou@example.com',
+      'user_password': '123456',
     });
     await tester.pumpWidget(const CourseApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('تسجيل الدخول'), findsWidgets);
-    await tester.enterText(find.byType(TextField).first, 'عبدو');
+    await tester.enterText(find.byType(TextField).first, 'abdou@example.com');
     await tester.enterText(find.byType(TextField).last, 'خطأ');
     await tester.tap(find.widgetWithText(FilledButton, 'تسجيل الدخول'));
     await tester.pumpAndSettle();
 
-    expect(find.text('كلمة السر غير صحيحة، حاول مرة أخرى'), findsOneWidget);
+    expect(
+      find.text('البريد الإلكتروني أو كلمة السر غير صحيحة'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Logged-in user goes straight to the course', (
@@ -106,7 +181,8 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({
       'user_name': 'عبدو',
-      'user_password': '1234',
+      'user_email': 'abdou@example.com',
+      'user_password': '123456',
       'logged_in': true,
     });
     await tester.pumpWidget(const CourseApp(loggedIn: true));

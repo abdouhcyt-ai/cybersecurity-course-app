@@ -1,6 +1,9 @@
-// تعلم الأمن السيبراني — تطبيق الدورة مع واجهة تسجيل دخول.
-// بيانات الحساب محفوظة محلياً على الجهاز فقط (shared_preferences)،
-// بدون خادم وبدون إنترنت.
+// تعلم الأمن السيبراني — تطبيق الدورة مع تسجيل دخول إلزامي وحقيقي.
+// - لا يمكن الوصول إلى الدورة دون تسجيل دخول، ولا يوجد دخول كضيف.
+// - إنشاء حساب: الاسم، البريد الإلكتروني، كلمة سر (6 أحرف على الأقل) وتأكيدها،
+//   مع الموافقة على الشروط والأحكام.
+// - كل البيانات محفوظة محلياً على الجهاز فقط (shared_preferences)،
+//   بدون خادم وبدون إنترنت.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,9 +38,25 @@ class CourseApp extends StatelessWidget {
   }
 }
 
-/// شاشة تسجيل الدخول / إنشاء الحساب.
-/// إذا لم يوجد حساب محفوظ، الزر ينشئ الحساب ويدخل.
-/// إذا وجد حساب، الزر يتحقق من كلمة السر.
+bool isValidEmail(String email) {
+  return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+}
+
+const String termsText = '''
+الشروط والأحكام
+
+1. التعلّم الشخصي: هذا التطبيق للتعلّم الشخصي فقط، بهدف تطوير مهاراتك في الأمن السيبراني.
+
+2. الاستخدام على شبكتك وأجهزتك فقط: كل ما تتعلمه وتطبقه يجب أن يكون على شبكتك وأجهزتك وحساباتك الخاصة فقط، وبإذن أصحابها إن كانت لأشخاص آخرين.
+
+3. عدم الإضرار بالآخرين: يُمنع استخدام المعرفة المكتسبة هنا للإضرار بالآخرين أو اختراق أجهزتهم أو حساباتهم أو سرقة بياناتهم، فذلك مخالف للقانون والأخلاق.
+
+4. حماية بياناتك: حافظ على سرية كلمات سرك وحساباتك، ولا تشاركها مع أحد، واستخدم كلمات سر قوية ومختلفة لكل حساب.
+
+بإنشائك حساباً فأنت توافق على هذه الشروط.
+''';
+
+/// شاشة تسجيل الدخول: البريد الإلكتروني وكلمة السر المحفوظان.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -46,45 +65,27 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _hasAccount = false;
-  bool _loading = true;
   String? _error;
 
-  @override
-  void initState() {
-    super.initState();
-    _checkAccount();
-  }
-
-  Future<void> _checkAccount() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _hasAccount =
-          prefs.containsKey('user_name') &&
-          prefs.containsKey('user_password');
-      _loading = false;
-    });
-  }
-
-  Future<void> _submit() async {
-    final name = _nameController.text.trim();
+  Future<void> _login() async {
+    final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (name.isEmpty || password.isEmpty) {
-      setState(() => _error = 'اكتب الاسم وكلمة السر أولاً');
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => _error = 'اكتب البريد الإلكتروني وكلمة السر أولاً');
       return;
     }
     final prefs = await SharedPreferences.getInstance();
-    if (_hasAccount) {
-      final savedPassword = prefs.getString('user_password');
-      if (password != savedPassword) {
-        setState(() => _error = 'كلمة السر غير صحيحة، حاول مرة أخرى');
-        return;
-      }
-    } else {
-      await prefs.setString('user_name', name);
-      await prefs.setString('user_password', password);
+    final savedEmail = prefs.getString('user_email');
+    final savedPassword = prefs.getString('user_password');
+    if (savedEmail == null || savedPassword == null) {
+      setState(() => _error = 'لا يوجد حساب بعد، أنشئ حساباً أولاً');
+      return;
+    }
+    if (email != savedEmail || password != savedPassword) {
+      setState(() => _error = 'البريد الإلكتروني أو كلمة السر غير صحيحة');
+      return;
     }
     await prefs.setBool('logged_in', true);
     if (!mounted) return;
@@ -95,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -107,76 +108,262 @@ class _LoginScreenState extends State<LoginScreen> {
         title: const Text('تعلم الأمن السيبراني'),
         centerTitle: true,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 32),
-                  const Icon(Icons.shield_outlined, size: 72, color: Colors.teal),
-                  const SizedBox(height: 16),
-                  Text(
-                    _hasAccount ? 'تسجيل الدخول' : 'إنشاء حساب جديد',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _hasAccount
-                        ? 'اكتب اسمك وكلمة سرك للدخول إلى الدورة'
-                        : 'أنشئ حسابك على جهازك للدخول إلى الدورة',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 32),
-                  TextField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'الاسم',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'كلمة السر',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.lock),
-                    ),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _submit,
-                    child: Text(
-                      _hasAccount ? 'تسجيل الدخول' : 'إنشاء حساب',
-                      style: const TextStyle(fontSize: 18),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'حسابك محفوظ على جهازك فقط، ولا يُرسل إلى أي مكان.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 32),
+            const Icon(Icons.shield_outlined, size: 72, color: Colors.teal),
+            const SizedBox(height: 16),
+            const Text(
+              'تسجيل الدخول',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'سجّل دخولك للوصول إلى الدورة',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 32),
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'البريد الإلكتروني',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.email),
               ),
             ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'كلمة السر',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.lock),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _login,
+              child: const Text(
+                'تسجيل الدخول',
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const CreateAccountScreen(),
+                  ),
+                );
+              },
+              child: const Text('ليس لديك حساب؟ إنشاء حساب'),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'حسابك محفوظ على جهازك فقط، ولا يُرسل إلى أي مكان.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة إنشاء حساب منفصلة: الاسم، البريد، كلمة سر وتأكيدها،
+/// مع الموافقة على الشروط والأحكام.
+class CreateAccountScreen extends StatefulWidget {
+  const CreateAccountScreen({super.key});
+
+  @override
+  State<CreateAccountScreen> createState() => _CreateAccountScreenState();
+}
+
+class _CreateAccountScreenState extends State<CreateAccountScreen> {
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _agreedToTerms = false;
+  String? _error;
+
+  Future<void> _showTerms() async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('الشروط والأحكام'),
+        content: const SingleChildScrollView(child: Text(termsText)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('إغلاق'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createAccount() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final confirm = _confirmController.text;
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty || confirm.isEmpty) {
+      setState(() => _error = 'املأ كل الحقول أولاً');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setState(() => _error = 'البريد الإلكتروني بصيغة غير صحيحة');
+      return;
+    }
+    if (password.length < 6) {
+      setState(() => _error = 'كلمة السر يجب أن تكون 6 أحرف على الأقل');
+      return;
+    }
+    if (password != confirm) {
+      setState(() => _error = 'تأكيد كلمة السر لا يطابق كلمة السر');
+      return;
+    }
+    if (!_agreedToTerms) {
+      setState(() => _error = 'يجب الموافقة على الشروط والأحكام أولاً');
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_name', name);
+    await prefs.setString('user_email', email);
+    await prefs.setString('user_password', password);
+    await prefs.setBool('logged_in', true);
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const CourseScreen()),
+      (_) => false,
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('إنشاء حساب'),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'الاسم',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.person),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'البريد الإلكتروني',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.email),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'كلمة السر',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.lock),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _confirmController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'تأكيد كلمة السر',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.lock_outline),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Checkbox(
+                  value: _agreedToTerms,
+                  onChanged: (value) {
+                    setState(() => _agreedToTerms = value ?? false);
+                  },
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: _showTerms,
+                    child: const Text(
+                      'أوافق على الشروط والأحكام',
+                      style: TextStyle(
+                        color: Colors.teal,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            TextButton(
+              onPressed: _showTerms,
+              child: const Text('اقرأ الشروط والأحكام'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _createAccount,
+              child: const Text(
+                'إنشاء الحساب',
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
