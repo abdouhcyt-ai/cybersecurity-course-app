@@ -681,8 +681,26 @@ class _CourseScreenState extends State<CourseScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('logged_in', false);
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
+  /// إعادة تحميل صفحة الكورس: تقدّم الدروس محفوظ في ذاكرة الصفحة فقط،
+  /// فإعادة التحميل تمسح كل الدروس المعلّمة كمكتملة.
+  Future<void> _reloadCourse() async {
+    await _controller.loadFlutterAsset('assets/course.html');
+  }
+
+  void _openMenu() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MenuPage(
+          onLogout: _logout,
+          onResetProgress: _reloadCourse,
+        ),
+      ),
     );
   }
 
@@ -694,13 +712,579 @@ class _CourseScreenState extends State<CourseScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'تسجيل الخروج',
-            onPressed: _logout,
+            icon: const Icon(Icons.menu),
+            tooltip: 'القائمة',
+            onPressed: _openMenu,
           ),
         ],
       ),
       body: WebViewWidget(controller: _controller),
+    );
+  }
+}
+
+/// رقم إصدار التطبيق كما في pubspec.yaml (version: 1.0.0+1).
+const String _appVersion = '1.0.0';
+
+/// البريد الإلكتروني للدعم (بريد الدعم المسجّل في مشروع Firebase).
+const String _supportEmail = 'abdou.ella.123@gmail.com';
+
+/// صفحة القائمة الكاملة: تُفتح بزر القائمة (☰) من شاشة الدورة،
+/// وتجمع البروفايل والإعدادات والملاحظات والدعم والإصدار وتسجيل الخروج.
+class MenuPage extends StatefulWidget {
+  final VoidCallback onLogout;
+  final Future<void> Function() onResetProgress;
+
+  const MenuPage({
+    super.key,
+    required this.onLogout,
+    required this.onResetProgress,
+  });
+
+  @override
+  State<MenuPage> createState() => _MenuPageState();
+}
+
+class _MenuPageState extends State<MenuPage> {
+  String _name = '';
+  String _email = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  Future<void> _loadUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _name = prefs.getString('user_name') ?? '';
+      _email = prefs.getString('user_email') ?? '';
+    });
+  }
+
+  Future<void> _openEditProfile() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => EditProfileScreen(currentName: _name),
+      ),
+    );
+    if (changed == true) _loadUser();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            SettingsScreen(onResetProgress: widget.onResetProgress),
+      ),
+    );
+  }
+
+  void _openNotes() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const NotesScreen()),
+    );
+  }
+
+  void _openSupport() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SupportScreen()),
+    );
+  }
+
+  Widget _menuTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      color: _authSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: _authBorder),
+      ),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: _authTeal.withValues(alpha: 0.2),
+          child: Icon(icon, color: _authCyan),
+        ),
+        title: Text(title, style: const TextStyle(color: _authText)),
+        subtitle: Text(subtitle, style: const TextStyle(color: _authMuted)),
+        trailing: const Icon(Icons.chevron_left, color: _authMuted),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
+      appBar: AppBar(
+        title: const Text('القائمة'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0A1622),
+        foregroundColor: _authText,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            // رأس القائمة: الدرع واسم المستخدم وبريده.
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: _authSurface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _authBorder),
+              ),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 30,
+                    backgroundColor: Color(0xFF0A1622),
+                    child: Icon(Icons.shield, size: 34, color: _authCyan),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _name.isEmpty ? 'مستخدم' : _name,
+                          style: const TextStyle(
+                            color: _authText,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _email,
+                          style: const TextStyle(color: _authMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _menuTile(
+              icon: Icons.person,
+              title: 'تعديل البروفايل',
+              subtitle: 'غيّر اسمك المعروض في التطبيق',
+              onTap: _openEditProfile,
+            ),
+            _menuTile(
+              icon: Icons.settings,
+              title: 'الإعدادات',
+              subtitle: 'إعادة تعيين التقدّم وحول التطبيق',
+              onTap: _openSettings,
+            ),
+            _menuTile(
+              icon: Icons.note_alt,
+              title: 'ملاحظات',
+              subtitle: 'ملاحظاتك الشخصية محفوظة على جهازك',
+              onTap: _openNotes,
+            ),
+            _menuTile(
+              icon: Icons.support_agent,
+              title: 'الدعم',
+              subtitle: 'كيف تحصل على المساعدة',
+              onTap: _openSupport,
+            ),
+            const SizedBox(height: 24),
+            // تسجيل الخروج.
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: widget.onLogout,
+                icon: const Icon(Icons.logout),
+                label: const Text(
+                  'تسجيل الخروج',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            // رقم إصدار التطبيق.
+            const Center(
+              child: Text(
+                'الإصدار $_appVersion',
+                style: TextStyle(color: _authMuted),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة تعديل البروفايل: تعديل الاسم فقط، ويُحفظ في shared_preferences.
+class EditProfileScreen extends StatefulWidget {
+  final String currentName;
+
+  const EditProfileScreen({super.key, required this.currentName});
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  late final TextEditingController _nameController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.currentName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اكتب اسماً أولاً')),
+      );
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_name', name);
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
+      appBar: AppBar(
+        title: const Text('تعديل البروفايل'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0A1622),
+        foregroundColor: _authText,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            TextField(
+              controller: _nameController,
+              style: const TextStyle(color: _authText),
+              decoration: authInputDecoration(
+                label: 'الاسم',
+                icon: Icons.person,
+              ),
+            ),
+            const SizedBox(height: 20),
+            _GradientButton(onPressed: _save, label: 'حفظ'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة الإعدادات: إعادة تعيين تقدّم الدروس وحول التطبيق.
+class SettingsScreen extends StatelessWidget {
+  final Future<void> Function() onResetProgress;
+
+  const SettingsScreen({super.key, required this.onResetProgress});
+
+  Future<void> _confirmReset(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: _authSurface,
+        title: const Text(
+          'إعادة تعيين التقدّم',
+          style: TextStyle(color: _authText),
+        ),
+        content: const Text(
+          'سيتم مسح كل الدروس التي علّمتها كمكتملة، وستعود كما لو أنك لم تبدأ بعد. هل أنت متأكد؟',
+          style: TextStyle(color: _authText),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('إلغاء', style: TextStyle(color: _authCyan)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'إعادة تعيين',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await onResetProgress();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تمت إعادة تعيين تقدّم الدروس')),
+    );
+  }
+
+  void _showAbout(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: _authSurface,
+        title: const Text('حول التطبيق', style: TextStyle(color: _authText)),
+        content: const Text(
+          'Cyber-security\nتعلّم الأمن السيبراني من الصفر إلى الاحتراف\nالإصدار $_appVersion',
+          style: TextStyle(color: _authText),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('حسناً', style: TextStyle(color: _authCyan)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
+      appBar: AppBar(
+        title: const Text('الإعدادات'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0A1622),
+        foregroundColor: _authText,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              color: _authSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: _authBorder),
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.restart_alt, color: _authCyan),
+                title: const Text(
+                  'إعادة تعيين تقدّم الدروس',
+                  style: TextStyle(color: _authText),
+                ),
+                subtitle: const Text(
+                  'يمسح كل الدروس المعلّمة كمكتملة',
+                  style: TextStyle(color: _authMuted),
+                ),
+                onTap: () => _confirmReset(context),
+              ),
+            ),
+            Card(
+              color: _authSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: _authBorder),
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.info, color: _authCyan),
+                title: const Text(
+                  'حول التطبيق',
+                  style: TextStyle(color: _authText),
+                ),
+                subtitle: Text(
+                  'Cyber-security — الإصدار $_appVersion',
+                  style: const TextStyle(color: _authMuted),
+                ),
+                onTap: () => _showAbout(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة ملاحظات شخصية: تُحفظ محلياً على الجهاز (shared_preferences)
+/// وتبقى عند إعادة فتح التطبيق.
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({super.key});
+
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  final TextEditingController _controller = TextEditingController();
+  bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotes();
+  }
+
+  Future<void> _loadNotes() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    _controller.text = prefs.getString('user_notes') ?? '';
+  }
+
+  Future<void> _saveNotes(String text) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_notes', text);
+    if (!mounted) return;
+    setState(() => _saved = true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
+      appBar: AppBar(
+        title: const Text('ملاحظات'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0A1622),
+        foregroundColor: _authText,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'اكتب ملاحظاتك هنا، تُحفظ تلقائياً على جهازك.',
+                style: TextStyle(color: _authMuted),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  onChanged: _saveNotes,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  style: const TextStyle(color: _authText),
+                  decoration: InputDecoration(
+                    hintText: 'ملاحظاتي...',
+                    hintStyle: const TextStyle(color: _authMuted),
+                    filled: true,
+                    fillColor: _authSurface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: _authBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: _authBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: _authCyan, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (_saved)
+                const Row(
+                  children: [
+                    Icon(Icons.check_circle, color: _authTeal, size: 18),
+                    SizedBox(width: 6),
+                    Text('تم الحفظ', style: TextStyle(color: _authMuted)),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// شاشة الدعم: كيف تحصل على المساعدة وبريد الدعم.
+class SupportScreen extends StatelessWidget {
+  const SupportScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF05070A),
+      appBar: AppBar(
+        title: const Text('الدعم'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF0A1622),
+        foregroundColor: _authText,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(gradient: _authBackgroundGradient),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: const [
+            Text(
+              'كيف تحصل على المساعدة؟',
+              style: TextStyle(
+                color: _authText,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 12),
+            Text(
+              '1. إذا لم يعمل زر الدخول بحساب Google أو GitHub، تأكد من اتصالك بالإنترنت ثم أعد فتح التطبيق.\n\n'
+              '2. إذا نسيت كلمة السر، أنشئ حساباً جديداً من شاشة الدخول.\n\n'
+              '3. إذا اختفى تقدّم دروسك، افتح الإعدادات ثم أعد تعيين التقدّم وابدأ من جديد.\n\n'
+              '4. لأي مشكلة أخرى، راسلنا على بريد الدعم واذكر ما الذي حدث معك بالضبط.',
+              style: TextStyle(color: _authText, height: 1.7),
+            ),
+            SizedBox(height: 20),
+            Text(
+              'بريد الدعم',
+              style: TextStyle(
+                color: _authText,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 8),
+            SelectableText(
+              _supportEmail,
+              style: TextStyle(color: _authCyan, fontSize: 17),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

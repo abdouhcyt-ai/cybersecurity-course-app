@@ -100,7 +100,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'إنشاء الحساب'));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.logout), findsOneWidget);
+    expect(find.byIcon(Icons.menu), findsOneWidget);
   });
 
   testWidgets('Account creation requires accepting the terms', (
@@ -118,7 +118,7 @@ void main() {
       find.text('يجب الموافقة على الشروط والأحكام أولاً'),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.logout), findsNothing);
+    expect(find.byIcon(Icons.menu), findsNothing);
   });
 
   testWidgets('Account creation validates email and password', (
@@ -189,6 +189,35 @@ void main() {
     await tester.pumpWidget(const CourseApp(loggedIn: true));
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.menu), findsOneWidget);
+  });
+
+  testWidgets('Menu button opens the full menu page', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'user_name': 'عبدو',
+      'user_email': 'abdou@example.com',
+      'user_password': '123456',
+      'logged_in': true,
+    });
+    await tester.pumpWidget(const CourseApp(loggedIn: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    expect(find.text('القائمة'), findsOneWidget);
+    expect(find.text('عبدو'), findsOneWidget);
+    expect(find.text('abdou@example.com'), findsOneWidget);
+    expect(find.text('تعديل البروفايل'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('ملاحظات'), findsOneWidget);
+    expect(find.text('الدعم'), findsOneWidget);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
+    // نص الإصدار في أسفل القائمة، نمرّر إليه أولاً.
+    await tester.scrollUntilVisible(find.text('الإصدار 1.0.0'), 200);
+    expect(find.text('الإصدار 1.0.0'), findsOneWidget);
     expect(find.byIcon(Icons.logout), findsOneWidget);
   });
 
